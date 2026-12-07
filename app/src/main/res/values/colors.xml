@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mornie_cream">#FFF5E6</color>
+    <color name="mornie_sunshine">#FFD166</color>
+    <color name="mornie_peach">#FFAB91</color>
+    <color name="mornie_mint">#B9DFC5</color>
+    <color name="mornie_lavender">#C8B6FF</color>
+    <color name="mornie_midnight">#15151D</color>
+    <color name="mornie_charcoal">#23232E</color>
+    <color name="mornie_brown">#594439</color>
+    <color name="mornie_white">#FFFFFF</color>
+</resources>

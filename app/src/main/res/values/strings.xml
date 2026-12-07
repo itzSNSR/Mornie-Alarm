@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mornie Alarm</string>
+    <string name="app_name_short">Mornie</string>
+    <string name="brand_wordmark">mornie.</string>
+
+    <!-- Navigation -->
+    <string name="nav_alarm">Alarm</string>
+    <string name="nav_world">World</string>
+    <string name="nav_timer">Timer</string>
+    <string name="nav_stopwatch">Stopwatch</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_more">More</string>
+
+    <!-- Common -->
+    <string name="action_save">Save</string>
+    <string name="action_save_changes">Save changes</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_done">Done</string>
+    <string name="action_add">Add</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_change">Change</string>
+    <string name="action_manage">Manage</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_test">Test</string>
+    <string name="action_browse">Browse</string>
+    <string name="action_choose">Choose</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_review">Review</string>
+    <string name="action_set_up">Set up</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_got_it">Got it</string>
+    <string name="label_loading">Loading…</string>
+
+    <!-- Alarm home -->
+    <string name="alarm_greeting_morning">Good morning!</string>
+    <string name="alarm_greeting_afternoon">Good afternoon!</string>
+    <string name="alarm_greeting_evening">Good evening!</string>
+    <string name="alarm_next">Next alarm</string>
+    <string name="alarm_tomorrow">Tomorrow</string>
+    <string name="alarm_in_hours_minutes">In %1$s</string>
+    <string name="alarm_your_alarms">Your alarms</string>
+    <string name="alarm_count">%1$d alarms</string>
+    <string name="alarm_add">Add alarm</string>
+    <string name="alarm_create_first">Create your first alarm</string>
+    <string name="alarm_none_title">No alarms yet</string>
+    <string name="alarm_none_body">A fresh start begins with one little alarm.</string>
+    <string name="alarm_not_set">No alarm set</string>
+    <string name="alarm_no_mission">No mission</string>
+    <string name="alarm_missed">Missed alarm</string>
+    <string name="alarm_access_needed_title">Alarm access needed</string>
+    <string name="alarm_access_needed_body">Exact alarm access is unavailable. Mornie will still try, but alarms may be delayed by the system.</string>
+    <string name="alarm_notifications_needed_body">Notifications are turned off. Alarms and reminders may not appear.</string>
+    <string name="alarm_review_permissions">Review permissions</string>
+    <string name="alarm_more_tools">More</string>
+
+    <!-- Alarm editor -->
+    <string name="alarm_new">New alarm</string>
+    <string name="alarm_edit">Edit alarm</string>
+    <string name="alarm_rings_tomorrow">Rings tomorrow · %1$s</string>
+    <string name="alarm_rings_today">Rings today · %1$s</string>
+    <string name="alarm_rings_on">Rings %1$s</string>
+    <string name="alarm_repeat">Repeat</string>
+    <string name="alarm_repeat_days">Repeat on selected days</string>
+    <string name="alarm_one_time">One-time alarm</string>
+    <string name="alarm_specific_date">Specific date</string>
+    <string name="alarm_name">Alarm name</string>
+    <string name="alarm_name_hint">Wake up</string>
+    <string name="alarm_sound_vibration">Sound &amp; vibration</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="alarm_wake_missions">Wake-up missions</string>
+    <string name="alarm_appearance">Appearance &amp; advanced</string>
+    <string name="alarm_volume">Alarm volume</string>
+    <string name="alarm_gradual_volume">Gradual volume</string>
+    <string name="alarm_gradual_volume_desc">Increase gently</string>
+    <string name="alarm_vibration">Vibration</string>
+    <string name="alarm_vibration_desc">Standard pattern</string>
+    <string name="alarm_allow_snooze">Allow snooze</string>
+    <string name="alarm_snooze_duration">Snooze duration</string>
+    <string name="alarm_max_snoozes">Maximum snoozes</string>
+    <string name="alarm_preview_sound">Play alarm sound</string>
+    <string name="alarm_type">Alarm type</string>
+    <string name="alarm_type_normal">Normal alarm</string>
+    <string name="alarm_type_normal_desc">Rings until you stop it. Snooze is available.</string>
+    <string name="alarm_type_task">Task alarm</string>
+    <string name="alarm_type_task_desc">Requires wake-up missions before it stops.</string>
+    <string name="alarm_type_habit">Habit / reminder</string>
+    <string name="alarm_type_habit_desc">A gentle, optional-sound reminder. Manage these under Habits.</string>
+    <string name="alarm_delete_confirm">Delete this alarm?</string>
+    <string name="alarm_delete_confirm_body">This alarm and its history will be removed. This cannot be undone.</string>
+    <string name="alarm_skip_next">Skip next occurrence</string>
+    <string name="alarm_skip_next_desc">Future repeats stay enabled.</string>
+    <string name="alarm_upcoming_notification">Upcoming alarm reminder</string>
+    <string name="alarm_upcoming_off">Off</string>
+    <string name="alarm_upcoming_minutes">%1$d minutes before</string>
+
+    <!-- Missions -->
+    <string name="missions_title">Wake-up missions</string>
+    <string name="missions_subtitle">Choose tasks to finish before dismissing.</string>
+    <string name="missions_selected_count">%1$d missions selected</string>
+    <string name="mission_math">Maths</string>
+    <string name="mission_math_desc">Solve a few quick sums</string>
+    <string name="mission_shake">Shake</string>
+    <string name="mission_shake_desc">Shake your phone gently and safely</string>
+    <string name="mission_qr">QR / barcode</string>
+    <string name="mission_qr_desc">Scan your registered code</string>
+    <string name="mission_photo">Photo matching</string>
+    <string name="mission_photo_desc">Match a saved reference photo</string>
+    <string name="mission_memory">Memory</string>
+    <string name="mission_memory_desc">Repeat the pattern</string>
+    <string name="mission_typing">Typing</string>
+    <string name="mission_typing_desc">Type a personal phrase</string>
+    <string name="mission_step">Step counting</string>
+    <string name="mission_step_desc">Walk a few steps to wake up</string>
+    <string name="mission_color">Color matching</string>
+    <string name="mission_color_desc">Choose the named color</string>
+    <string name="mission_emoji">Emoji matching</string>
+    <string name="mission_emoji_desc">Find the matching emoji</string>
+    <string name="mission_simon">Simon Says</string>
+    <string name="mission_simon_desc">Repeat the sequence</string>
+    <string name="mission_puzzle">Sliding puzzle</string>
+    <string name="mission_puzzle_desc">Slide the tiles into order</string>
+    <string name="mission_dance">Dance / movement</string>
+    <string name="mission_dance_desc">Move to the camera to wake up</string>
+    <string name="mission_motivation">Motivation</string>
+    <string name="mission_motivation_desc">Read your morning messages</string>
+    <string name="mission_custom">Custom task</string>
+    <string name="mission_custom_desc">Your own text-based task</string>
+    <string name="mission_random">Random</string>
+    <string name="mission_random_desc">Pick from your chosen missions</string>
+    <string name="mission_difficulty">Difficulty</string>
+    <string name="mission_difficulty_easy">Easy</string>
+    <string name="mission_difficulty_medium">Medium</string>
+    <string name="mission_difficulty_hard">Hard</string>
+    <string name="mission_emergency_dismissal">Emergency dismissal</string>
+    <string name="mission_emergency_dismissal_body">This stops this alarm and skips the remaining missions. Use it if you need to. Mornie never locks you out of your phone.</string>
+    <string name="mission_emergency_stop">Stop alarm now</string>
+    <string name="mission_return">Return to alarm</string>
+    <string name="mission_use_alternative">Use a non-physical alternative</string>
+    <string name="mission_unavailable">This mission is unavailable on this device. Choose another.</string>
+    <string name="mission_done_title">You did it!</string>
+    <string name="mission_done_body">A bright start, and you’re ready.</string>
+    <string name="mission_complete">%1$d of %2$d completed</string>
+    <string name="mission_grant_camera">Camera access is needed for this mission.</string>
+    <string name="mission_grant_sensor">Motion sensors are needed for this mission.</string>
+    <string name="mission_start">Start mission</string>
+    <string name="mission_next">Next mission</string>
+    <string name="mission_check">Check answer</string>
+    <string name="mission_correct">Correct</string>
+    <string name="mission_incorrect">Not quite. Try again.</string>
+
+    <!-- Ringing -->
+    <string name="ring_alarm_ringing">Alarm ringing</string>
+    <string name="ring_mission_required">Wake-up mission required</string>
+    <string name="ring_snoozed">Snoozed</string>
+    <string name="ring_snooze">Snooze · %1$d min</string>
+    <string name="ring_dismiss">Dismiss alarm</string>
+    <string name="ring_snooze_left">%1$d snoozes left</string>
+    <string name="ring_no_snooze">Snooze disabled for this alarm</string>
+    <string name="ring_snooze_until">Next ring · %1$s</string>
+    <string name="ring_good_morning">Good morning, sunshine!</string>
+    <string name="ring_recovered">Alarm restored after restart</string>
+    <string name="ring_recovered_body">Your alarm was interrupted. Recovery is enabled for this alarm.</string>
+    <string name="ring_resume">Resume wake-up</string>
+    <string name="ring_upcoming_title">Upcoming alarm: %1$s</string>
+    <string name="ring_upcoming_body">Your alarm will ring in %1$s.</string>
+    <string name="ring_upcoming_dismiss">Dismiss upcoming alarm</string>
+    <string name="ring_view_alarm">View alarm</string>
+    <string name="ring_snooze_channel">Snoozed alarms</string>
+    <string name="ring_fallback_used">Played a fallback sound</string>
+
+    <!-- Habits -->
+    <string name="habits_title">Habits &amp; reminders</string>
+    <string name="habits_subtitle">Gentle nudges for the routines you choose.</string>
+    <string name="habits_today">Today</string>
+    <string name="habits_add">New reminder</string>
+    <string name="habits_empty_title">Nothing scheduled yet</string>
+    <string name="habits_empty_body">Create a reminder for water, medicine, study or anything you like.</string>
+    <string name="habit_name">Reminder name</string>
+    <string name="habit_description">Description (optional)</string>
+    <string name="habit_times">Times</string>
+    <string name="habit_days">Days</string>
+    <string name="habit_sound">Reminder sound</string>
+    <string name="habit_sound_desc">Sound is optional for every reminder.</string>
+    <string name="habit_sound_none">Notification only — silent</string>
+    <string name="habit_sound_silent">Notification with no sound</string>
+    <string name="habit_sound_vibrate">Vibration only</string>
+    <string name="habit_sound_short">Short gentle sound</string>
+    <string name="habit_sound_custom">Custom audio</string>
+    <string name="habit_sound_duration">Sound duration</string>
+    <string name="habit_tracking">Track completions</string>
+    <string name="habit_tracking_desc">Adds streaks and history. Optional.</string>
+    <string name="habit_target">Daily target</string>
+    <string name="habit_streak">Streak</string>
+    <string name="habit_progress">%1$d of %2$d today</string>
+    <string name="habit_done">Done</string>
+    <string name="habit_remind_later">Remind later</string>
+    <string name="habit_skip">Skip</string>
+    <string name="habit_open">Open reminder</string>
+    <string name="habit_completion_history">History</string>
+    <string name="habit_no_history">No completions recorded yet.</string>
+    <string name="habit_paused">Paused</string>
+    <string name="habit_deleted">Reminder deleted</string>
+    <string name="habit_sound_stops">The sound stops automatically after the chosen duration. The notification stays.</string>
+
+    <!-- World clock -->
+    <string name="world_title">World clock</string>
+    <string name="world_local">India · Local</string>
+    <string name="world_saved_cities">Saved cities</string>
+    <string name="world_add_city">Add a city</string>
+    <string name="world_search_hint">Find a city or time zone</string>
+    <string name="world_search_empty_title">No matching cities</string>
+    <string name="world_search_empty_body">Try a different spelling or search by country.</string>
+    <string name="world_empty_title">No saved cities</string>
+    <string name="world_empty_body">Add any city to see its local time at a glance.</string>
+    <string name="world_compare">Compare time zones</string>
+    <string name="world_today">Today</string>
+    <string name="world_yesterday">Yesterday</string>
+    <string name="world_tomorrow">Tomorrow</string>
+    <string name="world_reset_local">Reset to local time</string>
+    <string name="world_save_order">Save order</string>
+    <string name="world_manage">Manage cities</string>
+    <string name="world_clear_search">Clear</string>
+    <string name="world_no_offline">The city list is stored on your device.</string>
+
+    <!-- Timer -->
+    <string name="timer_title">Timer</string>
+    <string name="timer_new">New timer</string>
+    <string name="timer_hours">Hours</string>
+    <string name="timer_minutes">Minutes</string>
+    <string name="timer_seconds">Seconds</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_reset">Reset</string>
+    <string name="timer_cancel">Cancel timer</string>
+    <string name="timer_add_minute">+1 min</string>
+    <string name="timer_label">Timer label</string>
+    <string name="timer_label_hint">Tea, focus, stretch…</string>
+    <string name="timer_finished">Timer finished</string>
+    <string name="timer_finished_body">%1$s is done.</string>
+    <string name="timer_none_title">No timers running</string>
+    <string name="timer_none_body">Set a timer for anything — it keeps counting in the background.</string>
+    <string name="timer_presets">Presets</string>
+    <string name="timer_sound_vibration">Completion sound &amp; vibration</string>
+
+    <!-- Stopwatch -->
+    <string name="stopwatch_title">Stopwatch</string>
+    <string name="stopwatch_start">Start</string>
+    <string name="stopwatch_pause">Pause</string>
+    <string name="stopwatch_resume">Resume</string>
+    <string name="stopwatch_reset">Reset</string>
+    <string name="stopwatch_lap">Lap</string>
+    <string name="stopwatch_laps">Laps</string>
+    <string name="stopwatch_fastest">Fastest lap</string>
+    <string name="stopwatch_slowest">Slowest lap</string>
+    <string name="stopwatch_share">Share laps</string>
+    <string name="stopwatch_no_laps">No laps yet. Tap Lap to record one.</string>
+
+    <!-- Focus -->
+    <string name="focus_title">Focus mode</string>
+    <string name="focus_subtitle">Make space for what matters.</string>
+    <string name="focus_profiles">Focus profiles</string>
+    <string name="focus_new_profile">New focus profile</string>
+    <string name="focus_duration">Duration</string>
+    <string name="focus_blocked_apps">Blocked apps</string>
+    <string name="focus_allowed_breaks">Allowed breaks</string>
+    <string name="focus_break_length">Break length</string>
+    <string name="focus_accessibility_needed">App blocking needs Accessibility access. The focus timer works without it.</string>
+    <string name="focus_start">Start focus</string>
+    <string name="focus_end">End focus</string>
+    <string name="focus_take_break">Take a break</string>
+    <string name="focus_stop_break">End break</string>
+    <string name="focus_history">Focus history</string>
+    <string name="focus_blocked_screen_title">Stay with it.</string>
+    <string name="focus_blocked_screen_body">%1$s is blocked during this focus session.</string>
+    <string name="focus_emergency_exit">Emergency exit</string>
+    <string name="focus_timer_only">Timer-only focus</string>
+    <string name="focus_timer_only_desc">No app blocking. Works without Accessibility.</string>
+
+    <!-- Pomodoro -->
+    <string name="pomodoro_title">Pomodoro</string>
+    <string name="pomodoro_focus">Focus</string>
+    <string name="pomodoro_short_break">Short break</string>
+    <string name="pomodoro_long_break">Long break</string>
+    <string name="pomodoro_cycles">Cycles</string>
+    <string name="pomodoro_session_history">Session history</string>
+    <string name="pomodoro_auto_start">Start next phase automatically</string>
+    <string name="pomodoro_phase_done">Phase complete</string>
+
+    <!-- Bedtime -->
+    <string name="bedtime_title">Bedtime</string>
+    <string name="bedtime_subtitle">A gentle wind-down and a softer morning.</string>
+    <string name="bedtime_sleep">Bedtime</string>
+    <string name="bedtime_wake">Wake up</string>
+    <string name="bedtime_reminder_minutes">Remind me %1$d minutes before</string>
+    <string name="bedtime_sunrise">Sunrise-style wake-up</string>
+    <string name="bedtime_sounds">Sleep sounds</string>
+    <string name="bedtime_history">Recent nights</string>
+
+    <!-- Motivation -->
+    <string name="motivation_title">Morning motivation</string>
+    <string name="motivation_auto_scroll">Auto scroll</string>
+    <string name="motivation_speed">Speed</string>
+    <string name="motivation_font_size">Text size</string>
+    <string name="motivation_add">Add message</string>
+    <string name="motivation_messages">Messages</string>
+    <string name="motivation_empty">Add your own message or use the built-in ones.</string>
+    <string name="motivation_progress">%1$d%% read</string>
+    <string name="motivation_finish">Finish reading</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_alarms">Alarm defaults</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_display">Display &amp; appearance</string>
+    <string name="settings_accessibility">Accessibility</string>
+    <string name="settings_permissions">Permissions &amp; reliability</string>
+    <string name="settings_services">Connected services</string>
+    <string name="settings_media">Music &amp; wallpapers</string>
+    <string name="settings_data">Backup, storage &amp; privacy</string>
+    <string name="settings_about">About Mornie</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_sunshine">Sunshine</string>
+    <string name="settings_theme_sunset">Sunset</string>
+    <string name="settings_theme_midnight">Midnight</string>
+    <string name="settings_theme_auto">Automatic schedule</string>
+    <string name="settings_auto_schedule">Theme schedule</string>
+    <string name="settings_time_format">Time format</string>
+    <string name="settings_time_system">Follow system</string>
+    <string name="settings_time_12">12-hour</string>
+    <string name="settings_time_24">24-hour</string>
+    <string name="settings_reduce_motion">Reduce motion</string>
+    <string name="settings_reduce_motion_desc">Use static or minimal transitions.</string>
+    <string name="settings_mascot">Show mascot</string>
+    <string name="settings_week_start">Week starts on</string>
+    <string name="settings_default_snooze">Default snooze</string>
+    <string name="settings_default_sound">Default alarm sound</string>
+    <string name="settings_default_mission_difficulty">Default mission difficulty</string>
+    <string name="settings_habit_sound_default">Default reminder sound</string>
+    <string name="settings_backup">Backup &amp; restore</string>
+    <string name="settings_export">Export backup</string>
+    <string name="settings_import">Import backup</string>
+    <string name="settings_storage">Storage management</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_body">Mornie keeps your alarms, habits, photos and audio on your device. There is no account, no analytics and no tracking. Network access is used only when you choose an online wallpaper, music or update check.</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_auto_updates">Check automatically</string>
+    <string name="settings_update_channel">Channel</string>
+    <string name="settings_update_channel_stable">Stable</string>
+    <string name="settings_update_channel_beta">Beta</string>
+    <string name="settings_diagnostics">Export diagnostic report</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_restore_defaults">Restore defaults</string>
+    <string name="settings_about_body">Mornie is a free, open-source alarm and gentle productivity companion. No ads, no subscriptions, no account.</string>
+
+    <!-- Permissions -->
+    <string name="perm_exact_title">Exact alarms</string>
+    <string name="perm_exact_desc">Lets Mornie ring at the exact minute you chose.</string>
+    <string name="perm_notification_title">Notifications</string>
+    <string name="perm_notification_desc">Needed for alarms, reminders and countdowns.</string>
+    <string name="perm_fullscreen_title">Full-screen alarms</string>
+    <string name="perm_fullscreen_desc">Shows the ringing screen over the lock screen.</string>
+    <string name="perm_battery_title">Battery optimization</string>
+    <string name="perm_battery_desc">Some devices delay background alarms. Allowing Mornie to run without restriction helps.</string>
+    <string name="perm_camera_title">Camera</string>
+    <string name="perm_camera_desc">Only used for camera missions and wallpapers you choose.</string>
+    <string name="perm_activity_title">Physical activity</string>
+    <string name="perm_activity_desc">Used by the step mission to count steps.</string>
+    <string name="perm_accessibility_title">Accessibility</string>
+    <string name="perm_accessibility_desc">Optional. Required only for blocking distracting apps during Focus sessions.</string>
+    <string name="perm_granted">Granted</string>
+    <string name="perm_not_granted">Not granted</string>
+    <string name="perm_optional">Optional</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Good morning, sunshine!</string>
+    <string name="onboarding_welcome_body">Meet Mornie, your little companion for better mornings and calmer days.</string>
+    <string name="onboarding_privacy_title">Yours. Always.</string>
+    <string name="onboarding_privacy_body">Every feature is free. Your mornings belong to you, not advertisers.</string>
+    <string name="onboarding_reliability_title">Ready to wake up?</string>
+    <string name="onboarding_reliability_body">Set up the permissions that help Mornie ring when you need it.</string>
+    <string name="onboarding_test_title">Let’s test your alarm</string>
+    <string name="onboarding_test_body">Play the alarm sound now and confirm it reaches you. You can change the sound later.</string>
+    <string name="onboarding_finish">Start using Mornie</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_play_test">Play test alarm</string>
+    <string name="onboarding_stop_test">Stop test</string>
+
+    <!-- Updates -->
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_none">You’re up to date.</string>
+    <string name="update_available">Update available</string>
+    <string name="update_installed">Installed</string>
+    <string name="update_available_version">Available</string>
+    <string name="update_download">Download</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_cancel">Cancel download</string>
+    <string name="update_install">Install update</string>
+    <string name="update_later">Remind me later</string>
+    <string name="update_failed">Update check failed. Try again later.</string>
+    <string name="update_changelog">What’s new</string>
+    <string name="update_verify_failed">The downloaded file could not be verified. Nothing was installed.</string>
+    <string name="update_wifi_only">Download over Wi-Fi only</string>
+    <string name="update_paused_alarm">Updates never install while an alarm is ringing or a mission is active.</string>
+    <string name="update_auto_desc">A lightweight daily check when enabled.</string>
+
+    <!-- Backup -->
+    <string name="backup_exported">Backup saved</string>
+    <string name="backup_imported">Backup restored</string>
+    <string name="backup_failed">Backup failed</string>
+    <string name="backup_invalid">This file is not a valid Mornie backup.</string>
+    <string name="backup_preview">Restore preview</string>
+    <string name="backup_include_media">Include images and audio</string>
+    <string name="backup_restore_warning">Imported alarms stay disabled until you review and enable them, so nothing rings unexpectedly.</string>
+
+    <!-- Widgets -->
+    <string name="widget_next_alarm">Next alarm</string>
+    <string name="widget_next_alarm_desc">Shows your next alarm and a quick way to add one.</string>
+    <string name="widget_world_clock">World clock</string>
+    <string name="widget_world_clock_desc">Up to three cities at a glance.</string>
+    <string name="widget_habit">Habits today</string>
+    <string name="widget_habit_desc">Today’s reminders with one-tap completion.</string>
+    <string name="widget_timer">Timer</string>
+    <string name="widget_timer_desc">Your nearest running timer.</string>
+    <string name="widget_configure">Configure widget</string>
+    <string name="widget_city_slot">City %1$d</string>
+    <string name="widget_none_selected">None</string>
+    <string name="widget_add">Add widget</string>
+    <string name="widget_no_alarm">No alarm set</string>
+    <string name="widget_no_habits">No reminders yet</string>
+    <string name="widget_no_timer">No timer running</string>
+    <string name="widget_hide_names">Hide alarm names on the home screen</string>
+
+    <!-- Errors / states -->
+    <string name="error_generic">Something went wrong. Tap to try again.</string>
+    <string name="error_offline">You’re offline. Saved content still works.</string>
+    <string name="error_file_missing">The file is missing. Mornie will use the fallback sound.</string>
+    <string name="error_permission">Permission not granted.</string>
+    <string name="empty_state_add">Add something to get started.</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_service_label">Mornie Focus app blocking</string>
+    <string name="accessibility_service_description">Mornie uses this service only while you have a Focus session running, to notice when a blocked app comes to the foreground and show a gentle reminder screen. It does not read screen content, messages or passwords. You can turn it off at any time in Android Settings.</string>
+
+    <!-- Misc -->
+    <string name="notif_channel_alarms">Ringing alarms</string>
+    <string name="notif_channel_upcoming">Upcoming alarms</string>
+    <string name="notif_channel_snooze">Snoozed alarms</string>
+    <string name="notif_channel_timer">Timers</string>
+    <string name="notif_channel_stopwatch">Stopwatch</string>
+    <string name="notif_channel_habits">Habit reminders</string>
+    <string name="notif_channel_focus">Focus</string>
+    <string name="notif_channel_pomodoro">Pomodoro</string>
+    <string name="notif_channel_bedtime">Bedtime</string>
+    <string name="notif_channel_downloads">Downloads</string>
+    <string name="notif_channel_updates">App updates</string>
+    <string name="notif_channel_diagnostics">Diagnostics</string>
+</resources>
