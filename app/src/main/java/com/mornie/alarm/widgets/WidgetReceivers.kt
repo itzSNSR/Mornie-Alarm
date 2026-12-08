@@ -70,6 +70,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
 class WidgetTickReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        // These are system broadcasts; ignore spoofed implicit intents with another action.
+        if (intent.action !in ALLOWED_ACTIONS) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -82,5 +84,12 @@ class WidgetTickReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_TICK = "com.mornie.alarm.action.WIDGET_TICK"
+        private val ALLOWED_ACTIONS = setOf(
+            ACTION_TICK,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
     }
 }
