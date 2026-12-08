@@ -1,5 +1,7 @@
 package com.mornie.alarm.ui.screens
 
+import androidx.compose.foundation.layout.size
+
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -54,7 +54,7 @@ class HabitActionReceiver : BroadcastReceiver() {
 
     private fun stopHabitSound(context: Context, habitId: Long) {
         runCatching {
-            android.content.ContextCompat.startForegroundService(
+            androidx.core.content.ContextCompat.startForegroundService(
                 context,
                 Intent(context, RingService::class.java).apply {
                     action = RingService.ACTION_STOP_HABIT_SOUND

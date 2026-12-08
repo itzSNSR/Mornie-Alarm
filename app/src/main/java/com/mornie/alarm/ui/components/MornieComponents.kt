@@ -61,7 +61,9 @@ import androidx.compose.ui.unit.sp
 import com.mornie.alarm.ui.theme.Brown
 import com.mornie.alarm.ui.theme.Cream
 import com.mornie.alarm.ui.theme.LocalMorniePalette
+import com.mornie.alarm.ui.theme.Midnight
 import com.mornie.alarm.ui.theme.MorniePalette
+import com.mornie.alarm.ui.theme.Sunshine
 import com.mornie.alarm.ui.theme.darken
 import com.mornie.alarm.ui.theme.lighten
 import androidx.compose.material3.MaterialTheme

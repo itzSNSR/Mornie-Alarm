@@ -99,9 +99,9 @@ fun SettingsScreen(
                         title = "Week starts on",
                         subtitle = if (settings.weekStartsMonday) "Monday" else "Sunday",
                         trailing = {
-                            MornieSwitch(settings.weekStartsMonday) {
-                                scope.launch { container.settings.setWeekStartsMonday(it) }
-                            }
+                            MornieSwitch(settings.weekStartsMonday, onCheckedChange = { enabled ->
+                                scope.launch { container.settings.setWeekStartsMonday(enabled) }
+                            })
                         },
                     )
                     ValueRow("Language", language, onClick = { showLanguageDialog = true })
@@ -143,9 +143,9 @@ fun SettingsScreen(
                         title = "Advance reminders",
                         subtitle = "Offer a heads-up before habit reminders that support it",
                         trailing = {
-                            MornieSwitch(settings.habitAdvanceNotifications) {
-                                scope.launch { container.settings.setHabitAdvanceNotifications(it) }
-                            }
+                            MornieSwitch(settings.habitAdvanceNotifications, onCheckedChange = { enabled ->
+                                scope.launch { container.settings.setHabitAdvanceNotifications(enabled) }
+                            })
                         },
                     )
                     Text(
@@ -163,9 +163,9 @@ fun SettingsScreen(
                         title = "Snoozed alarm countdown",
                         subtitle = "Show a live countdown while an alarm is snoozed",
                         trailing = {
-                            MornieSwitch(settings.snoozeNotificationEnabled) {
-                                scope.launch { container.settings.setSnoozeNotification(it) }
-                            }
+                            MornieSwitch(settings.snoozeNotificationEnabled, onCheckedChange = { enabled ->
+                                scope.launch { container.settings.setSnoozeNotification(enabled) }
+                            })
                         },
                     )
                     SettingRow(
@@ -196,9 +196,9 @@ fun SettingsScreen(
                         subtitle = "Use static or minimal transitions",
                         icon = Icons.Rounded.Accessibility,
                         trailing = {
-                            MornieSwitch(settings.reduceMotion) {
-                                scope.launch { container.settings.setReduceMotion(it) }
-                            }
+                            MornieSwitch(settings.reduceMotion, onCheckedChange = { enabled ->
+                                scope.launch { container.settings.setReduceMotion(enabled) }
+                            })
                         },
                     )
                 }

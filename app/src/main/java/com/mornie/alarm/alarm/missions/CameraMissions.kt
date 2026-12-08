@@ -473,7 +473,7 @@ fun DanceMission(config: MissionConfig, onDone: () -> Unit, onAlternative: (() -
                 onClick = { showPreview = !showPreview },
             )
             Text(
-                "Sensitivity: ${config.difficulty.name.lowercase()}. Seated movement works too. No video is recorded or stored.",
+                "Sensitivity: ${config.difficulty.lowercase()}. Seated movement works too. No video is recorded or stored.",
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.onSurfaceMuted,
             )

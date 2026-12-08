@@ -58,9 +58,9 @@ class AlarmAudioPlayer(private val context: Context) {
         try {
             val exo = ExoPlayer.Builder(context).build()
             player = exo
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            val attrs = androidx.media3.common.AudioAttributes.Builder()
+                .setUsage(androidx.media3.common.C.USAGE_ALARM)
+                .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_SONIFICATION)
                 .build()
             exo.setAudioAttributes(attrs, true)
             exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF

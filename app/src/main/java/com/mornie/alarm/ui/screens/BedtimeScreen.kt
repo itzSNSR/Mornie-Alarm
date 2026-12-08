@@ -1,5 +1,7 @@
 package com.mornie.alarm.ui.screens
 
+import androidx.compose.foundation.layout.size
+
 import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -107,7 +109,7 @@ fun BedtimeScreen(onBack: () -> Unit) {
                         title = "Bedtime reminder",
                         subtitle = "A quiet nudge before wind-down",
                         trailing = {
-                            MornieSwitch(schedule.enabled) { schedule = schedule.copy(enabled = it) }
+                            MornieSwitch(schedule.enabled, onCheckedChange = { schedule = schedule.copy(enabled = it) })
                         },
                     )
                     ValueRow("Bedtime", TimeUtils.formatTime(schedule.bedtimeHour, schedule.bedtimeMinute, true), onClick = {
@@ -149,7 +151,7 @@ fun BedtimeScreen(onBack: () -> Unit) {
                         title = "Sunrise-style wake-up",
                         subtitle = "Use a gradually brightening ringing screen for morning alarms",
                         trailing = {
-                            MornieSwitch(schedule.sunriseAnimation) { schedule = schedule.copy(sunriseAnimation = it) }
+                            MornieSwitch(schedule.sunriseAnimation, onCheckedChange = { schedule = schedule.copy(sunriseAnimation = it) })
                         },
                     )
                     Text(

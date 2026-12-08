@@ -181,9 +181,9 @@ fun AppearanceScreen(onBack: () -> Unit) {
                         title = "Show mascot",
                         subtitle = "Keep Mornie's little friend visible",
                         trailing = {
-                            MornieSwitch(settings.showMascot) {
-                                scope.launch { container.settings.setShowMascot(it) }
-                            }
+                            MornieSwitch(settings.showMascot, onCheckedChange = { enabled ->
+                                scope.launch { container.settings.setShowMascot(enabled) }
+                            })
                         },
                     )
                 }
@@ -207,9 +207,9 @@ fun AppearanceScreen(onBack: () -> Unit) {
                         title = "Reduce motion",
                         subtitle = "Static mascot and minimal transitions",
                         trailing = {
-                            MornieSwitch(settings.reduceMotion) {
-                                scope.launch { container.settings.setReduceMotion(it) }
-                            }
+                            MornieSwitch(settings.reduceMotion, onCheckedChange = { enabled ->
+                                scope.launch { container.settings.setReduceMotion(enabled) }
+                            })
                         },
                     )
                     Text("Animation speed · ${(settings.motionSpeed * 100).toInt()}%", style = MaterialTheme.typography.bodyLarge, color = palette.onSurface)

@@ -113,6 +113,11 @@ private fun WidgetConfigContent(
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var format by remember { mutableStateOf("SYSTEM") }
     var loaded by remember { mutableStateOf(false) }
+    var system24 by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        system24 = container.is24Hour()
+    }
 
     LaunchedEffect(appWidgetId) {
         val config = withContext(Dispatchers.IO) {
@@ -242,7 +247,7 @@ private fun WidgetConfigContent(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         if (settings.timeFormat == "SYSTEM") {
-                            "System currently uses ${if (container.is24Hour()) "24-hour" else "12-hour"} time."
+                            "System currently uses ${if (system24) "24-hour" else "12-hour"} time."
                         } else {
                             "You can override the app-wide time format for this widget."
                         },

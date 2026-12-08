@@ -139,7 +139,7 @@ class BackupManager(private val context: Context) {
             alarms = alarms,
             habits = habits,
             cities = db.worldClockDao().all().map { BackupCity(it.zoneId, it.cityName, it.country, it.orderIndex) },
-            timerPresets = kotlinx.coroutines.flow.first(db.timerDao().observePresets()),
+            timerPresets = db.timerDao().observePresets().first(),
             motivation = customMessages,
             focusProfiles = db.focusDao().observeProfilesOnceSnapshot().map {
                 BackupFocusProfile(it.name, it.durationMinutes, it.blockedPackages, it.breakMinutes, it.allowBreaks, it.blockApps, it.message)

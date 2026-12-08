@@ -69,7 +69,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
                 // Mark missed if this occurrence was for a much older scheduled minute,
                 // but keep ringing: the user may still be asleep.
-                val alarmManager = com.mornie.alarm.MornieApp.container.scheduler
+                val alarmManager = (context.applicationContext as com.mornie.alarm.MornieApp).container.scheduler
                 alarmManager.afterTriggered(alarm.copy(kind = alarm.kind), db.alarmDao())
             } finally {
                 pending.finish()

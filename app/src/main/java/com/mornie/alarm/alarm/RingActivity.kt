@@ -89,8 +89,9 @@ class RingActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val alarmId = intent.getLongExtra(EXTRA_ALARM_ID, -1L)
         setContent {
-            MornieTheme(mode = com.mornie.alarm.ui.theme.ThemeMode.SYSTEM)
-            RingScreen(alarmId = alarmId, onFinished = { finish() })
+            MornieTheme(mode = com.mornie.alarm.ui.theme.ThemeMode.SYSTEM) {
+                RingScreen(alarmId = alarmId, onFinished = { finish() })
+            }
         }
         if (RingSession.state.value == null && alarmId > 0) {
             // Recover the session if the process was recreated after the alarm started.

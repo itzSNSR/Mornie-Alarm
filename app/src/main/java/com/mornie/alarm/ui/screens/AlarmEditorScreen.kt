@@ -265,7 +265,7 @@ fun AlarmEditorScreen(
                         onSelect = { kind = it },
                     )
                     Text(
-                        if (kind == AlarmKind.TASK) {
+                        if (kind == AlarmKind.TASK.name) {
                             "Rings until you finish your missions. Emergency dismissal is always available."
                         } else {
                             "Rings until you dismiss or snooze it."
@@ -288,7 +288,7 @@ fun AlarmEditorScreen(
                         selected = repeatType,
                         onSelect = { repeatType = it },
                     )
-                    if (repeatType == AlarmRepeatType.WEEKLY) {
+                    if (repeatType == AlarmRepeatType.WEEKLY.name) {
                         Spacer(Modifier.height(10.dp))
                         DayToggleRow(
                             selectedMask = repeatMask,
@@ -301,7 +301,7 @@ fun AlarmEditorScreen(
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
-                    if (repeatType == AlarmRepeatType.DATE) {
+                    if (repeatType == AlarmRepeatType.DATE.name) {
                         Spacer(Modifier.height(6.dp))
                         ValueRow(
                             title = "Date",
