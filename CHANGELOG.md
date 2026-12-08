@@ -38,7 +38,7 @@ The first complete source build. It is a **test artifact**, not a published rele
 
 - `:app:assembleDebug` passes in the GitHub Codespace.
 - `:app:testDebugUnitTest` passes 17/17.
-- Debug APK: `dist/Mornie-Alarm-v0.1.0-test.apk`, 31,000,937 bytes, SHA-256 `2ffa3d6b243e5547de4086f4e4b4e984b10086b3f5dea72feab83c2db50e3c74`.
+- Debug APK: `dist/Mornie-Alarm-v0.1.0-test.apk`, 31,000,972 bytes, SHA-256 `95291daff4bf0f782b155f3cf6b9a668bcd5bfcc356184b48ec3a4fd53905a5e`.
 - `:app:lintDebug` passes with 0 errors (509 warnings, 11 hints).
 - APK ZIP contains 1,566 entries and an `AndroidManifest.xml`.
 - **Not installed or run on a phone or emulator.** No alarm, sound, camera, widget or OEM behaviour is verified.

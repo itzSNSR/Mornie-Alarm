@@ -23,8 +23,8 @@ The app itself targets Java 17 bytecode with core-library desugaring for API 26.
 | `:app:testDebugUnitTest` | **17 tests, 0 failures** |
 | `:app:lintDebug` | **BUILD SUCCESSFUL — 0 errors, 509 warnings, 11 hints** |
 | APK file | `dist/Mornie-Alarm-v0.1.0-test.apk` |
-| APK size | **31,000,937 bytes** |
-| SHA-256 | **`2ffa3d6b243e5547de4086f4e4b4e984b10086b3f5dea72feab83c2db50e3c74`** |
+| APK size | **31,000,972 bytes** |
+| SHA-256 | **`95291daff4bf0f782b155f3cf6b9a668bcd5bfcc356184b48ec3a4fd53905a5e`** |
 | APK ZIP inspection | 1,566 entries; contains `AndroidManifest.xml` |
 | Device install/launch | **Not run** |
 | Device alarm/audio/camera/widget tests | **Not run** |

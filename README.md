@@ -12,8 +12,8 @@ The app combines three kinds of alarms (normal, task and habit/reminder) with a 
 | Item | Value |
 | --- | --- |
 | File | `dist/Mornie-Alarm-v0.1.0-test.apk` (local build output, not committed) |
-| Size | 31,000,937 bytes (29.6 MiB) |
-| SHA-256 | `2ffa3d6b243e5547de4086f4e4b4e984b10086b3f5dea72feab83c2db50e3c74` |
+| Size | 31,000,972 bytes (29.6 MiB) |
+| SHA-256 | `95291daff4bf0f782b155f3cf6b9a668bcd5bfcc356184b48ec3a4fd53905a5e` |
 | Package | `com.mornie.alarm.debug` |
 | Version | `0.1.0-debug` (versionCode 1) |
 | Build type | Debug, signed with the standard Android debug key |

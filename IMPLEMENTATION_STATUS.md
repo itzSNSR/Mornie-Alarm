@@ -17,7 +17,7 @@ No feature is marked device verified. The test APK has not been installed yet. S
 | Debug compile and package | `./gradlew :app:assembleDebug` | **Passes** in the build Codespace |
 | JVM unit tests | `./gradlew :app:testDebugUnitTest` | **17/17 pass** |
 | Android lint | `./gradlew :app:lintDebug` | **Passes** — 0 errors, 509 warnings, 11 hints. Initial 9 errors were fixed at their cause |
-| APK packaging | unzip inspection | Valid ZIP, 1,566 entries, contains `AndroidManifest.xml`; 31,000,937 bytes |
+| APK packaging | unzip inspection | Valid ZIP, 1,566 entries, contains `AndroidManifest.xml`; 31,000,972 bytes |
 | Install and launch | `adb install` | **Not run** |
 | Alarm ringing, sound, vibration, full-screen UI | physical device | **Not run** |
 | Camera, sensors, widgets, OEM battery behaviour | physical device | **Not run** |
@@ -73,7 +73,7 @@ No feature is marked device verified. The test APK has not been installed yet. S
    - day-mask labels and time-zone offset labels;
    - semantic version comparison for update checks;
    - photo-fingerprint Hamming distance.
-4. The debug APK is a valid ZIP with a manifest and 1,566 entries, 31,000,937 bytes, SHA-256 `2ffa3d6b243e5547de4086f4e4b4e984b10086b3f5dea72feab83c2db50e3c74`.
+4. The debug APK is a valid ZIP with a manifest and 1,566 entries, 31,000,972 bytes, SHA-256 `95291daff4bf0f782b155f3cf6b9a668bcd5bfcc356184b48ec3a4fd53905a5e`.
 5. Nine Android lint **errors** were found and fixed:
    - notification posting without an inline runtime-permission check;
    - `PackageInfo.longVersionCode` called below API 28;
