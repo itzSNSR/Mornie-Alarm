@@ -16,7 +16,7 @@ Current snapshot: **8 December 2026**, `development`, version `0.1.0` test build
 | 5 | Habits, world clock, timer, stopwatch, focus, Pomodoro, bedtime | Complete in source; device QA open |
 | 6 | Widgets, backup, updates, appearance, onboarding, legal screens | Complete in source; device QA open |
 | 7 | Build verification, lint fixes, documentation, test APK | In progress |
-| 8 | Physical-device QA and fixes (Vivo first) | Not started |
+| 8 | Physical-device QA and fixes (Vivo first) | Install/launch smoke test passed; checklist not started |
 | 9 | Signed release, published release notes, distribution | Not started |
 
 ## Phase 0 — Foundation

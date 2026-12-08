@@ -5,7 +5,7 @@ Mornie is a free, open-source Android alarm clock and gentle productivity compan
 The app combines three kinds of alarms (normal, task and habit/reminder) with a small set of calm tools: world clock, timer, stopwatch, focus sessions, Pomodoro, bedtime reminders, motivational messages, QR/photo wake-up missions and home-screen widgets.
 
 > **Status: v0.1.0 test build (8 December 2026).**
-> The debug APK compiles, all 17 JVM unit tests pass, and Android resources link successfully. It has **not** been installed or exercised on a physical phone or emulator yet. Everything described as working below is implemented in source and compiled; device behaviour, OEM reliability, audio/vibration, camera missions and widgets still need manual verification. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [TESTING.md](TESTING.md) before treating this as a finished release.
+> The debug APK compiles, all 17 JVM unit tests pass, and lint reports 0 errors. It has been **installed and launched** on a Vivo V2437i (Android 16 / Funtouch OS 7.0), with the app process running and no fatal exception in the recent log. Alarm ringing, sound/vibration, lock-screen behaviour, OEM reliability, camera missions and widgets have **not** been device-tested yet. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [TESTING.md](TESTING.md) before treating this as a finished release.
 
 ## Test build
 

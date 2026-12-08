@@ -26,10 +26,10 @@ The app itself targets Java 17 bytecode with core-library desugaring for API 26.
 | APK size | **31,000,972 bytes** |
 | SHA-256 | **`95291daff4bf0f782b155f3cf6b9a668bcd5bfcc356184b48ec3a4fd53905a5e`** |
 | APK ZIP inspection | 1,566 entries; contains `AndroidManifest.xml` |
-| Device install/launch | **Not run** |
+| Device install/launch | **Passes** on Vivo V2437i (Android 16, Funtouch OS 7.0): `adb install` succeeded, package `com.mornie.alarm.debug` launched, process running, no fatal exception in recent log |
 | Device alarm/audio/camera/widget tests | **Not run** |
 
-The checksum above is for the final APK after the lint fixes and widget-receiver hardening. If the APK is rebuilt, the checksum changes.
+The checksum above is for the final APK after the lint fixes and widget-receiver hardening. If the APK is rebuilt, the checksum changes. Installation and launch were verified on the Vivo phone on 8 December 2026; that is not evidence that any alarm or mission works.
 
 ### Unit tests
 
@@ -225,4 +225,4 @@ Minimum for a release candidate:
 
 ## Honest conclusion
 
-The source compiles, 17 unit tests pass, lint has no errors, and the APK is packaged and checksummed. **No runtime behaviour has been verified.** A green build must not be reported as “the alarm works” until the checklist above has been run and its results recorded.
+The source compiles, 17 unit tests pass, lint has no errors, and the APK is packaged, checksummed, installed and launched on a Vivo V2437i. **No alarm, audio, camera, widget or reliability behaviour has been verified.** A green build and a successful launch must not be reported as “the alarm works” until the checklist above has been run and its results recorded.

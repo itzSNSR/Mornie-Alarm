@@ -41,7 +41,8 @@ The first complete source build. It is a **test artifact**, not a published rele
 - Debug APK: `dist/Mornie-Alarm-v0.1.0-test.apk`, 31,000,972 bytes, SHA-256 `95291daff4bf0f782b155f3cf6b9a668bcd5bfcc356184b48ec3a4fd53905a5e`.
 - `:app:lintDebug` passes with 0 errors (509 warnings, 11 hints).
 - APK ZIP contains 1,566 entries and an `AndroidManifest.xml`.
-- **Not installed or run on a phone or emulator.** No alarm, sound, camera, widget or OEM behaviour is verified.
+- **Installed and launched** on a Vivo V2437i (Android 16 / Funtouch OS 7.0): `adb install` succeeded, package `com.mornie.alarm.debug` opened, process running, no fatal exception in the recent log.
+- No alarm, sound, camera, widget or OEM behaviour is verified yet.
 
 ### Known limitations
 

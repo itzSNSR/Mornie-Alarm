@@ -8,7 +8,7 @@ This document distinguishes four different things that are often conflated:
 - **Automated test** — a JVM unit test covers some or all of its logic.
 - **Device verified** — it was exercised on a real Android phone or emulator.
 
-No feature is marked device verified. The test APK has not been installed yet. See [TESTING.md](TESTING.md) for the exact evidence and the manual checklist that still has to be run.
+No feature is marked device verified. The test APK was installed and launched on one Vivo V2437i (Android 16 / Funtouch OS 7.0) on 8 December 2026, but no alarm, audio, camera, widget or background-reliability behaviour has been tested. See [TESTING.md](TESTING.md) for the exact evidence and the manual checklist that still has to be run.
 
 ## Build evidence
 
@@ -18,7 +18,7 @@ No feature is marked device verified. The test APK has not been installed yet. S
 | JVM unit tests | `./gradlew :app:testDebugUnitTest` | **17/17 pass** |
 | Android lint | `./gradlew :app:lintDebug` | **Passes** — 0 errors, 509 warnings, 11 hints. Initial 9 errors were fixed at their cause |
 | APK packaging | unzip inspection | Valid ZIP, 1,566 entries, contains `AndroidManifest.xml`; 31,000,972 bytes |
-| Install and launch | `adb install` | **Not run** |
+| Install and launch | `adb install` | **Passes** on Vivo V2437i (Android 16 / Funtouch OS 7.0), 2026-12-08; package `com.mornie.alarm.debug` launched, process running, no fatal exception in recent log |
 | Alarm ringing, sound, vibration, full-screen UI | physical device | **Not run** |
 | Camera, sensors, widgets, OEM battery behaviour | physical device | **Not run** |
 
@@ -74,7 +74,8 @@ No feature is marked device verified. The test APK has not been installed yet. S
    - semantic version comparison for update checks;
    - photo-fingerprint Hamming distance.
 4. The debug APK is a valid ZIP with a manifest and 1,566 entries, 31,000,972 bytes, SHA-256 `95291daff4bf0f782b155f3cf6b9a668bcd5bfcc356184b48ec3a4fd53905a5e`.
-5. Nine Android lint **errors** were found and fixed:
+5. The debug APK was installed and launched on a Vivo V2437i (Android 16 / Funtouch OS 7.0). An ADB launch succeeded, the process remained alive, and the recent log contained no fatal exception. This proves installation/packaging only.
+6. Nine Android lint **errors** were found and fixed:
    - notification posting without an inline runtime-permission check;
    - `PackageInfo.longVersionCode` called below API 28;
    - API 27/31 window attributes declared in the base `values/` theme;
@@ -85,7 +86,7 @@ The lint rerun **passes with 0 errors**. The 509 warnings (415 unused resources,
 
 ## What is not verified
 
-Everything that requires Android runtime behaviour:
+Everything beyond app launch that requires Android runtime behaviour:
 
 - whether an alarm actually fires at the right minute, especially in Doze and after reboot;
 - whether Vivo/Funtouch OS keeps the app alive or blocks full-screen intents;
