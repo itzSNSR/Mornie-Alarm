@@ -59,7 +59,7 @@ fun LicensesScreen(onBack: () -> Unit) {
                 MornieCard(contentPadding = PaddingValues(16.dp)) {
                     Text("Full license texts", style = MaterialTheme.typography.titleSmall, color = palette.onSurface)
                     Text(
-                        "The complete SIL OFL text for Nunito is bundled at assets/licenses/OFL-Nunito.txt. Apache 2.0 and GPL-3.0 texts are available in the project repository (LICENSE and NOTICE).",
+                        "The complete SIL OFL text for Nunito is bundled at assets/licenses/OFL-Nunito.txt. The GPL-3.0 text is in the project repository's LICENSE file; Apache 2.0 texts are available from each component's upstream project.",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.onSurfaceMuted,
                     )

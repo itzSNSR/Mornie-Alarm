@@ -12,6 +12,7 @@ captures/
 .cxx/
 *.apk
 *.aab
+dist/
 .preview-thumbs/
 .kotlin/
 
