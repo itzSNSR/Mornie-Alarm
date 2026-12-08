@@ -219,7 +219,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
                         Spacer(Modifier.height(10.dp))
                         PillButton(
                             text = "Install update",
-                            enabled = !ringing,
+                            enabled = ringing == null,
                             onClick = {
                                 val result = UpdateChecker.install(context, current.file)
                                 result.onFailure { status = it.message }
