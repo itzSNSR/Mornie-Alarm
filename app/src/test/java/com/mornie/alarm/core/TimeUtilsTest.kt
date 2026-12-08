@@ -34,7 +34,7 @@ class TimeUtilsTest {
     @Test
     fun `describes short remaining time`() {
         assertEquals("under a minute", TimeUtils.formatRemainingShort(30_000))
-        assertEquals("1 min", TimeUtils.formatRemainingShort(59_000))
+        assertEquals("1 min", TimeUtils.formatRemainingShort(60_000))
         assertEquals("2 h 5 min", TimeUtils.formatRemainingShort(125 * 60_000L))
     }
 

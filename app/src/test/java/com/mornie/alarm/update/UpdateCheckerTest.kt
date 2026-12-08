@@ -23,6 +23,6 @@ class UpdateCheckerTest {
     @Test
     fun `release tags with suffixes compare by their numeric core`() {
         assertTrue(UpdateChecker.isNewer("v1.2.0-beta", "1.1.9"))
-        assertTrue(UpdateChecker.isNewer("1.2.0+build.7", "1.2.0"))
+        assertFalse(UpdateChecker.isNewer("1.2.0+build.7", "1.2.0"))
     }
 }
