@@ -2,11 +2,13 @@ package com.mornie.alarm.core
 
 import android.content.Context
 import android.text.format.DateFormat
+import com.mornie.alarm.BuildConfig
 import com.mornie.alarm.alarm.AlarmScheduler
 import com.mornie.alarm.data.BedtimeScheduleEntity
 import com.mornie.alarm.data.MornieDatabase
 import com.mornie.alarm.data.MotivationMessageEntity
 import com.mornie.alarm.data.SettingsRepository
+import com.mornie.alarm.update.UpdateCheckWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +37,13 @@ class AppContainer(val context: Context) {
         ensureBedtimeRow()
         runCatching {
             scheduler.rescheduleAll(db.alarmDao(), db.habitDao())
+        }
+        runCatching {
+            if (BuildConfig.DISTRIBUTION_CHANNEL == "github" && settings.current().autoUpdateCheck) {
+                UpdateCheckWorker.schedule(context)
+            } else {
+                UpdateCheckWorker.cancel(context)
+            }
         }
     }
 

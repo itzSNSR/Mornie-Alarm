@@ -9,4 +9,11 @@
     <color name="mornie_charcoal">#23232E</color>
     <color name="mornie_brown">#594439</color>
     <color name="mornie_white">#FFFFFF</color>
+
+    <!-- Home-screen widgets. Overridden in values-night/colors.xml. -->
+    <color name="widget_bg">#FFF7EA</color>
+    <color name="widget_text">#3F3021</color>
+    <color name="widget_text_muted">#7A6A58</color>
+    <color name="widget_chip">#F1E3CF</color>
+    <color name="widget_outline">#EADCC8</color>
 </resources>

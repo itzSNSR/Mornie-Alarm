@@ -96,12 +96,14 @@ fun MornieTheme(
     mode: ThemeMode = ThemeMode.SYSTEM,
     reduceMotion: Boolean = false,
     schedule: ThemeSchedule = ThemeSchedule(),
+    accentChoice: String = "sunshine",
+    fontScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
     val resolved = resolveThemeMode(mode, systemDark, LocalTime.now(), schedule)
-    val palette = paletteFor(resolved, systemDark)
-    val typography = MornieTypography.withScale(if (palette.isDark) 1f else 1f)
+    val palette = paletteFor(resolved, systemDark).withAccent(accentChoice)
+    val typography = MornieTypography.withScale(fontScale.coerceIn(0.8f, 1.4f))
 
     CompositionLocalProvider(
         LocalMorniePalette provides palette,
@@ -114,6 +116,19 @@ fun MornieTheme(
             content = content,
         )
     }
+}
+
+private fun MorniePalette.withAccent(choice: String): MorniePalette {
+    val accent = when (choice) {
+        "peach" -> Peach
+        "mint" -> Mint
+        "lavender" -> Lavender
+        else -> Sunshine
+    }
+    return copy(
+        accent = accent,
+        onAccent = if (isDark) Color(0xFF241D14) else Color(0xFF3F3021),
+    )
 }
 
 private fun Typography.withScale(scale: Float): Typography {

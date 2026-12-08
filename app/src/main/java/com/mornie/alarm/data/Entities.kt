@@ -3,6 +3,7 @@ package com.mornie.alarm.data
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
 
 /**
  * An alarm definition. Three alarm kinds share one table:
@@ -153,6 +154,7 @@ data class TimerEntity(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+@Serializable
 @Entity(tableName = "timer_presets")
 data class TimerPresetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -196,6 +198,7 @@ data class PomodoroSessionEntity(
     val totalFocusMinutes: Int = 0,
 )
 
+@Serializable
 @Entity(tableName = "bedtime_schedule")
 data class BedtimeScheduleEntity(
     @PrimaryKey val id: Int = 1,
@@ -222,6 +225,7 @@ data class MotivationMessageEntity(
     val enabled: Boolean = true,
 )
 
+@Serializable
 @Entity(tableName = "registered_codes", indices = [Index(value = ["codeValue"], unique = true)])
 data class RegisteredCodeEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -242,6 +246,7 @@ data class RegisteredPhotoEntity(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+@Serializable
 @Entity(tableName = "media_assets", indices = [Index(value = ["ref"], unique = true)])
 data class MediaAssetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -258,6 +263,7 @@ data class MediaAssetEntity(
     val downloadedAt: Long = System.currentTimeMillis(),
 )
 
+@Serializable
 @Entity(tableName = "widget_configs")
 data class WidgetConfigEntity(
     @PrimaryKey val appWidgetId: Int,

@@ -444,6 +444,8 @@
     <string name="widget_no_habits">No reminders yet</string>
     <string name="widget_no_timer">No timer running</string>
     <string name="widget_hide_names">Hide alarm names on the home screen</string>
+    <string name="widget_world_title">World clock</string>
+    <string name="widget_add_cities">Add cities in Mornie</string>
 
     <!-- Errors / states -->
     <string name="error_generic">Something went wrong. Tap to try again.</string>

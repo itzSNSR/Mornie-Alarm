@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
                     sunsetStartHour = settings.autoThemeSunsetHour,
                     midnightStartHour = settings.autoThemeMidnightHour,
                 ),
+                accentChoice = settings.primaryColor,
+                fontScale = settings.fontSize,
             ) {
                 CompositionLocalProvider(LocalAppContainer provides container) {
                     MornieRoot(
