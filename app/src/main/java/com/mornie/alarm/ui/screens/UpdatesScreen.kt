@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mornie.alarm.BuildConfig
+import com.mornie.alarm.alarm.RingSession
 import com.mornie.alarm.core.LocalAppContainer
 import com.mornie.alarm.core.TimeUtils
 import com.mornie.alarm.data.UserSettings
@@ -50,6 +51,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
     val palette = LocalMorniePalette.current
     val scope = rememberCoroutineScope()
     val settings by container.settings.settings.collectAsStateWithLifecycle(UserSettings())
+    val ringing by RingSession.state.collectAsStateWithLifecycle()
     var state by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
     var status by remember { mutableStateOf<String?>(null) }
     val isGithub = BuildConfig.DISTRIBUTION_CHANNEL != "play"
@@ -217,7 +219,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
                         Spacer(Modifier.height(10.dp))
                         PillButton(
                             text = "Install update",
-                            enabled = com.mornie.alarm.alarm.RingSession.state.value == null,
+                            enabled = !ringing,
                             onClick = {
                                 val result = UpdateChecker.install(context, current.file)
                                 result.onFailure { status = it.message }

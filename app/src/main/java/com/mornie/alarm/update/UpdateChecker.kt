@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import com.mornie.alarm.BuildConfig
 import com.mornie.alarm.alarm.RingSession
 import kotlinx.coroutines.Dispatchers
@@ -173,7 +174,9 @@ object UpdateChecker {
         }
         val archive = pm.getPackageArchiveInfo(file.absolutePath, flags) ?: error("Not a valid APK")
         if (archive.packageName != context.packageName) error("Update is for a different application")
-        if (archive.longVersionCode <= BuildConfig.VERSION_CODE.toLong()) error("Update is not newer than the installed build")
+        if (PackageInfoCompat.getLongVersionCode(archive) <= BuildConfig.VERSION_CODE.toLong()) {
+            error("Update is not newer than the installed build")
+        }
         val installed = pm.getPackageInfo(context.packageName, flags)
         val currentSigner = signerDigest(installed)
         val updateSigner = signerDigest(archive)

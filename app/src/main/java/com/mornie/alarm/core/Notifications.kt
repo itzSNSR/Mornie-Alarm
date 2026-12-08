@@ -96,7 +96,12 @@ object Notifications {
     }
 
     fun show(context: Context, id: Int, notification: Notification) {
-        if (!canPost(context)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         runCatching { NotificationManagerCompat.from(context).notify(id, notification) }
     }
 
