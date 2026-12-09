@@ -1,5 +1,9 @@
 package com.mornie.alarm.ui.screens
 
+import android.text.format.DateFormat
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer as LayoutSpacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,10 +24,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,40 +43,43 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mornie.alarm.alarm.AlarmScheduler
 import com.mornie.alarm.core.LocalAppContainer
+import com.mornie.alarm.core.TimeUtils
 import com.mornie.alarm.data.AlarmEntity
 import com.mornie.alarm.data.AlarmKind
 import com.mornie.alarm.data.MissionConfig
 import com.mornie.alarm.data.UserSettings
-import com.mornie.alarm.core.TimeUtils
 import com.mornie.alarm.ui.components.EmptyState
 import com.mornie.alarm.ui.components.MascotKind
 import com.mornie.alarm.ui.components.MascotMood
 import com.mornie.alarm.ui.components.MornieCard
+import com.mornie.alarm.ui.components.MornieDialog
 import com.mornie.alarm.ui.components.MornieMascot
 import com.mornie.alarm.ui.components.MornieScaffold
 import com.mornie.alarm.ui.components.MornieSwitch
 import com.mornie.alarm.ui.components.PillButton
-import com.mornie.alarm.ui.components.PillStyle
 import com.mornie.alarm.ui.components.SectionHeader
 import com.mornie.alarm.ui.components.SmallPill
 import com.mornie.alarm.ui.components.TimeCard
 import com.mornie.alarm.ui.components.Wordmark
 import com.mornie.alarm.ui.theme.LocalMorniePalette
+import com.mornie.alarm.ui.theme.MornieSpacing
 import com.mornie.alarm.ui.theme.Sunshine
 import com.mornie.alarm.ui.theme.darken
 import com.mornie.alarm.ui.theme.lighten
@@ -73,9 +87,6 @@ import com.mornie.alarm.ui.util.greetingForHour
 import com.mornie.alarm.ui.util.rememberIs24Hour
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.remember
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -98,7 +109,7 @@ fun AlarmHomeScreen(
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
             value = System.currentTimeMillis()
-            delay(20_000)
+            delay(15_000)
         }
     }
     var permissionRefresh by remember { mutableIntStateOf(0) }
@@ -109,18 +120,20 @@ fun AlarmHomeScreen(
     val exactAllowed = remember(permissionRefresh) { container.scheduler.canScheduleExact() }
     val notificationsAllowed = remember(permissionRefresh) { com.mornie.alarm.core.Notifications.canPost(context) }
     val greeting = greetingForHour(LocalTime.now().hour)
-    val today = LocalDate.now()
+
+    var previewAlarm by remember { mutableStateOf<AlarmEntity?>(null) }
+    var deleteAlarm by remember { mutableStateOf<AlarmEntity?>(null) }
 
     MornieScaffold { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = padding.calculateTopPadding() + 12.dp,
-                bottom = 130.dp,
+                start = MornieSpacing.screen,
+                end = MornieSpacing.screen,
+                top = padding.calculateTopPadding() + 10.dp,
+                bottom = 132.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp),
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -137,10 +150,10 @@ fun AlarmHomeScreen(
                 }
             }
             item {
-                Column(modifier = Modifier.padding(top = 4.dp)) {
+                Column(modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)) {
                     Text(greeting, style = MaterialTheme.typography.headlineLarge, color = palette.onSurface)
                     Text(
-                        TimeUtils.formatDate(today),
+                        TimeUtils.formatDate(LocalDate.now()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.onSurfaceMuted,
                     )
@@ -164,12 +177,16 @@ fun AlarmHomeScreen(
                         onClick = { onOpenEditor(nextAlarm!!.id) },
                     )
                 }
+            } else {
+                item {
+                    FirstRunCard(onCreate = { onOpenEditor(null) })
+                }
             }
             item {
+                Spacer(Modifier.height(4.dp))
                 SectionHeader(
                     title = "Your alarms",
-                    actionLabel = if (alarms.isNotEmpty()) "${alarms.size} alarm${if (alarms.size == 1) "" else "s"}" else null,
-                    onAction = null,
+                    actionLabel = if (alarms.isEmpty()) null else "${alarms.size}",
                 )
             }
             if (alarms.isEmpty()) {
@@ -187,7 +204,7 @@ fun AlarmHomeScreen(
                     AlarmRow(
                         alarm = alarm,
                         is24 = is24,
-                        onOpen = { onOpenEditor(alarm.id) },
+                        onClick = { onOpenEditor(alarm.id) },
                         onToggle = { enabled ->
                             scope.launch {
                                 container.db.alarmDao().setEnabled(alarm.id, enabled)
@@ -199,6 +216,42 @@ fun AlarmHomeScreen(
                                 }
                             }
                         },
+                        onPreview = { previewAlarm = alarm },
+                        onDuplicate = {
+                            scope.launch {
+                                val copy = alarm.copy(
+                                    id = 0L,
+                                    label = alarm.label.ifBlank { "Alarm" } + " copy",
+                                    enabled = false,
+                                    nextTriggerAt = null,
+                                    skipNextEpochDay = null,
+                                )
+                                container.db.alarmDao().upsert(copy)
+                                com.mornie.alarm.widgets.MornieWidgetUpdater.updateAll(context)
+                            }
+                        },
+                        onSkipNext = {
+                            scope.launch {
+                                val next = TimeUtils.nextAlarmOccurrence(
+                                    hour = alarm.hour,
+                                    minute = alarm.minute,
+                                    repeatType = alarm.repeatType,
+                                    repeatMask = alarm.repeatMask,
+                                    specificDateEpochDay = alarm.specificDateEpochDay,
+                                    skipNextEpochDay = null,
+                                )
+                                val skipped = if (next != null) {
+                                    alarm.copy(skipNextEpochDay = TimeUtils.dateOf(next).toEpochDay())
+                                } else alarm
+                                container.db.alarmDao().upsert(skipped)
+                                val saved = container.db.alarmDao().byId(alarm.id)
+                                if (saved != null && saved.enabled) {
+                                    container.scheduler.schedule(saved, container.db.alarmDao())
+                                }
+                                com.mornie.alarm.widgets.MornieWidgetUpdater.updateAll(context)
+                            }
+                        },
+                        onDelete = { deleteAlarm = alarm },
                     )
                 }
                 item {
@@ -210,6 +263,56 @@ fun AlarmHomeScreen(
                     )
                 }
             }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        "No ads · No account · Your alarms stay on this phone",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.onSurfaceFaint,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+    }
+
+    previewAlarm?.let { alarm ->
+        AlarmPreviewDialog(
+            label = alarm.label,
+            hour = alarm.hour,
+            minute = alarm.minute,
+            isTask = alarm.kindEnum == AlarmKind.TASK,
+            missions = MissionConfig.jsonToList(alarm.missionsJson),
+            soundRef = alarm.soundUri,
+            volume = alarm.volume,
+            vibrate = alarm.vibrate,
+            wallpaperRef = alarm.wallpaperRef,
+            wallpaperDim = alarm.wallpaperDim,
+            snoozeMinutes = if (alarm.snoozeEnabled) alarm.snoozeMinutes else 0,
+            motivational = alarm.motivationalText,
+            is24 = is24,
+            onDismiss = { previewAlarm = null },
+        )
+    }
+    deleteAlarm?.let { alarm ->
+        MornieDialog(
+            title = "Delete ${alarm.label.ifBlank { "this alarm" }}?",
+            onDismiss = { deleteAlarm = null },
+            confirmLabel = "Delete",
+            onConfirm = {
+                deleteAlarm = null
+                scope.launch {
+                    container.db.occurrenceDao().deleteForAlarm(alarm.id)
+                    container.scheduler.cancel(alarm.id)
+                    container.db.alarmDao().delete(alarm.id)
+                    com.mornie.alarm.widgets.MornieWidgetUpdater.updateAll(context)
+                }
+            },
+        ) {
+            Text("This alarm and its history will be removed. This cannot be undone.")
         }
     }
 }
@@ -232,7 +335,7 @@ private fun PermissionWarningCard(
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (!notificationsAllowed) "Notifications are off" else "Alarm access needed",
+                    if (!notificationsAllowed) "Notifications are off" else "Alarm access needs attention",
                     style = MaterialTheme.typography.titleMedium,
                     color = palette.onSurface,
                 )
@@ -240,19 +343,48 @@ private fun PermissionWarningCard(
                     if (!notificationsAllowed) {
                         "Alarms and reminders may not appear until notifications are allowed."
                     } else {
-                        "Exact alarm access is unavailable. Mornie will still try, but the system may delay alarms."
+                        "Exact alarm access is unavailable. The system may delay alarms."
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.onSurface.copy(alpha = 0.8f),
+                    color = palette.onSurface.copy(alpha = 0.85f),
                 )
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            "Review permissions →",
-            style = MaterialTheme.typography.labelLarge,
-            color = palette.onSurface,
-        )
+        Text("Review permissions →", style = MaterialTheme.typography.labelLarge, color = palette.onSurface)
+    }
+}
+
+@Composable
+private fun FirstRunCard(onCreate: () -> Unit) {
+    val palette = LocalMorniePalette.current
+    MornieCard(
+        color = if (palette.isDark) palette.surface else palette.surface,
+        contentPadding = PaddingValues(18.dp),
+        onClick = onCreate,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MornieMascot(
+                mood = MascotMood.FOCUS,
+                kind = if (palette.isDark) MascotKind.MOON else MascotKind.SUN,
+                modifier = Modifier.size(88.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Your first gentle morning", style = MaterialTheme.typography.titleLarge, color = palette.onSurface)
+                Text(
+                    "Set one alarm, hear the sound and lock your screen to test it before you trust it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onSurfaceMuted,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Alarm, contentDescription = null, tint = palette.onSurfaceMuted, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Add an alarm", style = MaterialTheme.typography.labelLarge, color = palette.onSurface)
+        }
     }
 }
 
@@ -262,27 +394,28 @@ private fun NextAlarmCard(alarm: AlarmEntity, now: Long, is24: Boolean, onClick:
     val next = alarm.nextTriggerAt ?: return
     val (time, period) = TimeUtils.formatTimeWithPeriod(alarm.hour, alarm.minute, is24)
     val base = if (palette.isDark) palette.lavender else Sunshine
+    val contentColor = if (palette.isDark) Color(0xFF1C1C26) else Color(0xFF3F3020)
+    val mutedColor = if (palette.isDark) Color(0xFF3A3547) else Color(0xFF5B4122)
     TimeCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), base = base) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
                     "NEXT ALARM",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (palette.isDark) palette.onSurfaceMuted else Color(0xFF6B5233),
-                    letterSpacing = 1.4.sp,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp),
+                    color = mutedColor,
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         time,
-                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 56.sp),
-                        color = if (palette.isDark) palette.onSurface else Color(0xFF4A3928),
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 58.sp, lineHeight = 62.sp),
+                        color = contentColor,
                     )
                     if (period.isNotBlank()) {
                         Text(
                             period,
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (palette.isDark) palette.onSurfaceMuted else Color(0xFF6B5233),
+                            color = mutedColor,
                             modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
                         )
                     }
@@ -290,40 +423,77 @@ private fun NextAlarmCard(alarm: AlarmEntity, now: Long, is24: Boolean, onClick:
                 Text(
                     alarm.label.ifBlank { "Alarm" },
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (palette.isDark) palette.onSurface else Color(0xFF5B4632),
+                    color = contentColor,
                 )
                 Text(
                     "${TimeUtils.describeRelativeDay(TimeUtils.dateOf(next))} · in ${TimeUtils.formatRemainingShort(next - now)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (palette.isDark) palette.onSurfaceMuted else Color(0xFF6B5233),
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = mutedColor,
                 )
+                if (alarm.kindEnum == AlarmKind.TASK) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Mission before dismissal",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = contentColor,
+                        modifier = Modifier
+                            .background(Color.White.copy(alpha = 0.34f), RoundedCornerShape(50))
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                    )
+                }
             }
             MornieMascot(
                 mood = if (LocalTime.now().hour >= 20 || LocalTime.now().hour < 5) MascotMood.SLEEPY else MascotMood.HAPPY,
                 kind = if (palette.isDark) MascotKind.MOON else MascotKind.SUN,
-                modifier = Modifier.size(96.dp),
+                modifier = Modifier.size(102.dp),
             )
         }
     }
 }
 
 @Composable
-fun AlarmRow(
+private fun AlarmRow(
     alarm: AlarmEntity,
     is24: Boolean,
-    onOpen: () -> Unit,
+    onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
+    onPreview: () -> Unit,
+    onDuplicate: () -> Unit,
+    onSkipNext: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val palette = LocalMorniePalette.current
     val (time, period) = TimeUtils.formatTimeWithPeriod(alarm.hour, alarm.minute, is24)
-    MornieCard(modifier = Modifier.fillMaxWidth(), onClick = onOpen, contentPadding = PaddingValues(16.dp)) {
+    val missions = remember(alarm.missionsJson) { MissionConfig.jsonToList(alarm.missionsJson) }
+    var menuOpen by remember { mutableStateOf(false) }
+    val alpha by animateFloatAsState(
+        targetValue = if (alarm.enabled) 1f else 0.62f,
+        animationSpec = tween(220),
+        label = "alarmAlpha",
+    )
+    val border by animateColorAsState(
+        targetValue = if (alarm.enabled) palette.outline.copy(alpha = 0f) else palette.outline.copy(alpha = 0.5f),
+        animationSpec = tween(220),
+        label = "alarmBorder",
+    )
+    MornieCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        elevation = if (alarm.enabled) 3.dp else 1.dp,
+        contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+            ) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         time,
-                        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                        color = if (alarm.enabled) palette.onSurface else palette.onSurfaceFaint,
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 34.sp,
+                        ),
+                        color = if (alarm.enabled) palette.onSurface else palette.onSurfaceMuted.copy(alpha = alpha),
                     )
                     if (period.isNotBlank()) {
                         Text(
@@ -337,65 +507,81 @@ fun AlarmRow(
                         SmallPill(
                             text = "Mission",
                             onClick = {},
-                            color = if (palette.isDark) palette.surfaceAlt else Color(0xFFFFE9B8),
-                            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
+                            color = if (palette.isDark) palette.lavender.copy(alpha = 0.24f) else palette.lavender.copy(alpha = 0.55f),
+                            contentColor = if (palette.isDark) palette.lavender else Color(0xFF3A2C5A),
+                            modifier = Modifier.padding(start = 8.dp, bottom = 5.dp),
                         )
                     }
                 }
                 Text(
                     alarm.label.ifBlank { "Alarm" },
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (alarm.enabled) palette.onSurface else palette.onSurfaceFaint,
+                    color = if (alarm.enabled) palette.onSurface else palette.onSurfaceMuted,
                 )
-                Text(
-                    buildString {
-                        append(TimeUtils.dayMaskToLabel(alarm.repeatMask).let { if (alarm.repeatType == "WEEKLY") it else if (alarm.repeatType == "DATE") TimeUtils.describeRelativeDay(LocalDate.ofEpochDay(alarm.specificDateEpochDay ?: LocalDate.now().toEpochDay())) else "Once" })
-                        val missions = MissionConfig.jsonToList(alarm.missionsJson)
-                        if (missions.isNotEmpty()) {
-                            append(" · ")
-                            append(missions.joinToString(", ") { it.typeEnum.name.lowercase().replaceFirstChar { c -> c.uppercase() } })
-                        }
-                        if (alarm.skipNextEpochDay != null) append(" · next skipped")
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.onSurfaceMuted,
-                )
+                Spacer(Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        buildString {
+                            append(repeatLabel(alarm))
+                            if (missions.isNotEmpty()) {
+                                append(" · ")
+                                append(missions.take(2).joinToString(", ") { missionLabel(it.typeEnum) })
+                                if (missions.size > 2) append(" +${missions.size - 2}")
+                            }
+                            if (alarm.skipNextEpochDay != null) append(" · next skipped")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.onSurfaceMuted,
+                    )
+                }
             }
-            MornieSwitch(checked = alarm.enabled, onCheckedChange = onToggle)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                MornieSwitch(checked = alarm.enabled, onCheckedChange = onToggle)
+                Box {
+                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Rounded.MoreVert, contentDescription = "Alarm options", tint = palette.onSurfaceMuted)
+                    }
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                        containerColor = palette.surface,
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Edit", color = palette.onSurface) },
+                            leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = palette.onSurfaceMuted) },
+                            onClick = { menuOpen = false; onClick() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Duplicate", color = palette.onSurface) },
+                            leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = palette.onSurfaceMuted) },
+                            onClick = { menuOpen = false; onDuplicate() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Skip next", color = palette.onSurface) },
+                            leadingIcon = { Icon(Icons.Rounded.SkipNext, contentDescription = null, tint = palette.onSurfaceMuted) },
+                            onClick = { menuOpen = false; onSkipNext() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Preview alarm", color = palette.onSurface) },
+                            leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = palette.onSurfaceMuted) },
+                            onClick = { menuOpen = false; onPreview() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete", color = palette.danger) },
+                            leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = palette.danger) },
+                            onClick = { menuOpen = false; onDelete() },
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
-@Composable
-fun AlarmToolRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) {
-    val palette = LocalMorniePalette.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .background(palette.surface)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(palette.surfaceAlt),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = palette.onSurfaceMuted, modifier = Modifier.size(20.dp))
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = palette.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceMuted)
-        }
-    }
+private fun repeatLabel(alarm: AlarmEntity): String = when {
+    alarm.repeatType == "DATE" -> alarm.specificDateEpochDay?.let {
+        "Once · ${LocalDate.ofEpochDay(it).month.name.lowercase().replaceFirstChar { c -> c.uppercase() }} ${LocalDate.ofEpochDay(it).dayOfMonth}"
+    } ?: "Once"
+    alarm.repeatType == "WEEKLY" -> TimeUtils.dayMaskToLabel(alarm.repeatMask)
+    else -> "Once"
 }

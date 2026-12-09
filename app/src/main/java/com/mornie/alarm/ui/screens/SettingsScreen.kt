@@ -279,6 +279,12 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Info,
                         onClick = { onNavigate(Routes.ABOUT) },
                     )
+                    SettingRow(
+                        title = "Replay introduction",
+                        subtitle = "See the six welcome pages again",
+                        icon = Icons.Rounded.Info,
+                        onClick = { onNavigate(Routes.ONBOARDING) },
+                    )
                     ValueRow("Version", com.mornie.alarm.BuildConfig.VERSION_NAME)
                 }
             }

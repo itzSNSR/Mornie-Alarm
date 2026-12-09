@@ -63,6 +63,7 @@ fun PermissionsScreen(onBack: () -> Unit) {
         val pm = context.getSystemService(PowerManager::class.java)
         pm?.isIgnoringBatteryOptimizations(context.packageName) == true
     }
+    val overlay = remember(refresh) { Settings.canDrawOverlays(context) }
     val camera = remember(refresh) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     }
@@ -134,9 +135,31 @@ fun PermissionsScreen(onBack: () -> Unit) {
                         title = "Battery optimization",
                         subtitle = if (battery) "Mornie is exempt" else "Some devices delay alarms under battery saver",
                         onClick = {
-                            runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                        Uri.parse("package:${context.packageName}"),
+                                    ),
+                                )
+                            }
                         },
                         trailing = { Text(if (battery) "Exempt" else "Review", style = MaterialTheme.typography.labelSmall, color = palette.onSurfaceMuted) },
+                    )
+                    SettingRow(
+                        title = "Display over other apps",
+                        subtitle = if (overlay) "Allowed" else "Shows alarm controls if another app is open",
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:${context.packageName}"),
+                                    ),
+                                )
+                            }
+                        },
+                        trailing = { StatusText(overlay) },
                     )
                 }
             }
