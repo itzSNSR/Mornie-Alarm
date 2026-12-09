@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import androidx.media3.common.ClippingConfiguration
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -39,7 +40,7 @@ class AlarmAudioPlayer(private val context: Context) {
         stop()
         this.scope = scope
         currentTargetVolume = volume.coerceIn(0.05f, 1f)
-        val list = candidates.ifEmpty { listOf(com.mornie.alarm.data.BuiltInSounds.DEFAULT_ALARM) }
+        val list = candidates.ifEmpty { listOf(com.mornie.alarm.data.BuiltInSounds.FALLBACK_ALARM) }
         tryCandidate(list, 0, gradualVolume, loop)
     }
 
@@ -49,8 +50,8 @@ class AlarmAudioPlayer(private val context: Context) {
             return
         }
         val ref = candidates[index]
-        val uri = SoundResolver.resolve(context, ref)
-        if (uri == null) {
+        val resolved = SoundResolver.resolveSpec(context, ref)
+        if (resolved == null) {
             if (index > 0) usedFallbackNotified = true
             tryCandidate(candidates, index + 1, gradual, loop)
             return
@@ -79,7 +80,14 @@ class AlarmAudioPlayer(private val context: Context) {
                     }
                 }
             })
-            exo.setMediaItem(MediaItem.fromUri(uri))
+            val itemBuilder = MediaItem.Builder().setUri(resolved.uri)
+            if (resolved.startMs > 0L || resolved.endMs > resolved.startMs) {
+                val clip = ClippingConfiguration.Builder()
+                    .setStartPositionMs(resolved.startMs.coerceAtLeast(0L))
+                if (resolved.endMs > resolved.startMs) clip.setEndPositionMs(resolved.endMs)
+                itemBuilder.setClippingConfiguration(clip.build())
+            }
+            exo.setMediaItem(itemBuilder.build())
             exo.prepare()
             exo.playWhenReady = true
             if (index > 0) usedFallbackNotified = true
@@ -120,44 +128,77 @@ class AlarmAudioPlayer(private val context: Context) {
     fun wasFallbackUsed(): Boolean = usedFallbackNotified
 }
 
-/** Plays short reminder sounds with an automatic stop after the configured duration. */
-class ShortSoundPlayer {
+/**
+ * Plays short reminder sounds with an automatic stop. It uses the same resolver
+ * as ringing, so a trimmed clip starts and ends at the saved boundaries. The
+ * player prepares asynchronously and reports a real error instead of failing
+ * silently.
+ */
+class ShortSoundPlayer(
+    private val usage: Int = AudioAttributes.USAGE_ALARM,
+) {
 
     private var player: android.media.MediaPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
     private var stopRunnable: Runnable? = null
 
+    var onError: ((String) -> Unit)? = null
+
     fun play(context: Context, ref: String, volume: Float, seconds: Int, onFinished: (() -> Unit)? = null) {
         stop()
-        val uri = SoundResolver.resolve(context, ref) ?: return
+        val resolved = SoundResolver.resolveSpec(context, ref)
+        if (resolved == null) {
+            onError?.invoke("This sound cannot be opened.")
+            return
+        }
         try {
             val mp = android.media.MediaPlayer()
             player = mp
             mp.setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setUsage(usage)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build(),
             )
-            mp.setDataSource(context, uri)
-            mp.setVolume(volume, volume)
+            mp.setDataSource(context, resolved.uri)
+            mp.setVolume(volume.coerceIn(0f, 1f), volume.coerceIn(0f, 1f))
             mp.isLooping = false
+            mp.setOnErrorListener { _, what, extra ->
+                onError?.invoke("Playback failed ($what/$extra).")
+                stop()
+                true
+            }
             mp.setOnCompletionListener {
                 stop()
                 onFinished?.invoke()
             }
-            mp.prepare()
-            mp.start()
-            val durationMs = if (seconds > 0) seconds * 1000L else null
-            if (durationMs != null) {
-                val runnable = Runnable {
-                    stop()
-                    onFinished?.invoke()
+            mp.setOnPreparedListener { prepared ->
+                if (player !== prepared) return@setOnPreparedListener
+                val start = resolved.startMs.coerceIn(0L, prepared.duration.toLong().coerceAtLeast(0L))
+                val end = if (resolved.endMs > start) {
+                    resolved.endMs.coerceAtMost(prepared.duration.toLong().coerceAtLeast(resolved.endMs))
+                } else {
+                    prepared.duration.toLong()
                 }
-                stopRunnable = runnable
-                handler.postDelayed(runnable, durationMs)
+                prepared.seekTo(start.toInt())
+                prepared.start()
+                val configured = end - start
+                val limit = when {
+                    seconds <= 0 -> configured
+                    else -> minOf(configured, seconds * 1000L)
+                }
+                if (limit > 0) {
+                    val runnable = Runnable {
+                        stop()
+                        onFinished?.invoke()
+                    }
+                    stopRunnable = runnable
+                    handler.postDelayed(runnable, limit)
+                }
             }
+            mp.prepareAsync()
         } catch (t: Throwable) {
+            onError?.invoke(t.message?.take(140) ?: "Playback failed.")
             stop()
         }
     }

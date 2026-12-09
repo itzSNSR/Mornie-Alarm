@@ -117,6 +117,11 @@ fun MornieNavHost(navController: NavHostController) {
             composable(Routes.WIDGET_GUIDE) { WidgetGuideScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.HISTORY) { AlarmHistoryScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.MEDIA) { MediaScreen(onBack = { navController.popBackStack() }) }
+            composable(Routes.ONBOARDING) {
+                com.mornie.alarm.ui.screens.onboarding.OnboardingScreen(
+                    onFinished = { navController.popBackStack() },
+                )
+            }
 
             composable(
                 route = Routes.ALARM_EDITOR,

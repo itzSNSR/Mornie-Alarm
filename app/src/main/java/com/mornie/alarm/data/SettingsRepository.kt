@@ -214,19 +214,45 @@ class SettingsRepository(private val context: Context) {
 
 /** Stable identifiers for the sounds bundled inside the APK. */
 object BuiltInSounds {
-    const val DEFAULT_ALARM = "builtin:alarm_chime"
+    /** New alarms use Golden Sunrise. */
+    const val DEFAULT_ALARM = "builtin:golden_sunrise"
+    /** The last-resort sound that is always present in the APK. */
+    const val FALLBACK_ALARM = "builtin:alarm_chime"
     const val GENTLE_PING = "builtin:gentle_ping"
     const val SOFT_SUNRISE = "builtin:soft_sunrise"
+    const val MORNING_FOREST = "builtin:morning_forest"
+    const val SOFT_HORIZON = "builtin:soft_horizon"
+    const val DREAM_ESCAPE = "builtin:dream_escape"
+    const val FRESH_START = "builtin:fresh_start"
+    const val MORNING_ENERGY = "builtin:morning_energy"
+    const val MIDNIGHT_ECHO = "builtin:midnight_echo"
+    const val GENTLE_REMINDER = "builtin:gentle_reminder"
     const val SYSTEM_ALARM = "system:alarm"
     const val SYSTEM_RINGTONE = "system:ringtone"
 
     val all = listOf(
-        SoundOption(DEFAULT_ALARM, "Mornie chime", "A warm repeating arpeggio"),
-        SoundOption(GENTLE_PING, "Gentle ping", "Two soft notes for reminders"),
-        SoundOption(SOFT_SUNRISE, "Soft sunrise", "A calm pad for gradual wake-ups"),
-        SoundOption(SYSTEM_ALARM, "Device alarm sound", "Your phone's alarm tone"),
-        SoundOption(SYSTEM_RINGTONE, "Device ringtone", "Your phone's ringtone"),
+        SoundOption(DEFAULT_ALARM, "Golden Sunrise", "Warm marimba, bright and gentle", "Gentle morning", 24_000),
+        SoundOption(MORNING_FOREST, "Morning Forest", "Soft pads with distant birds", "Nature", 24_000),
+        SoundOption(SOFT_HORIZON, "Soft Horizon", "A slow, warm chord swell", "Peaceful", 24_000),
+        SoundOption(DREAM_ESCAPE, "Dream Escape", "A quiet music-box melody", "Soft piano", 24_000),
+        SoundOption(FRESH_START, "Fresh Start", "Light plucked chords", "Acoustic", 24_000),
+        SoundOption(MORNING_ENERGY, "Morning Energy", "A bright, rhythmic wake-up", "Energetic", 24_000),
+        SoundOption(MIDNIGHT_ECHO, "Midnight Echo", "A deep, calm bell pattern", "Electronic", 24_000),
+        SoundOption(SOFT_SUNRISE, "Soft Sunrise", "The original calm pad", "Peaceful", 32_000),
+        SoundOption(FALLBACK_ALARM, "Mornie Chime", "The always-available emergency chime", "Classic digital", 26_000),
+        SoundOption(GENTLE_PING, "Gentle Ping", "Two soft notes for reminders", "Reminder", 2_000),
+        SoundOption(GENTLE_REMINDER, "Gentle Reminder", "A short, quiet reminder phrase", "Reminder", 1_800),
+        SoundOption(SYSTEM_ALARM, "Device alarm sound", "Your phone's alarm tone", "System", 0),
+        SoundOption(SYSTEM_RINGTONE, "Device ringtone", "Your phone's ringtone", "System", 0),
     )
+
+    val reminderSounds = listOf(GENTLE_PING, GENTLE_REMINDER, SOFT_HORIZON)
 }
 
-data class SoundOption(val ref: String, val title: String, val description: String)
+data class SoundOption(
+    val ref: String,
+    val title: String,
+    val description: String,
+    val category: String = "Mornie",
+    val durationMs: Int = 0,
+)

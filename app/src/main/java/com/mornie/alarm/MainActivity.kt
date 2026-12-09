@@ -7,8 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,10 +16,9 @@ import androidx.lifecycle.lifecycleScope
 import com.mornie.alarm.alarm.ActiveRingStore
 import com.mornie.alarm.alarm.RingService
 import com.mornie.alarm.core.LocalAppContainer
-import com.mornie.alarm.core.Notifications
 import com.mornie.alarm.data.UserSettings
 import com.mornie.alarm.ui.MornieRoot
-import com.mornie.alarm.ui.nav.Routes
+import com.mornie.alarm.ui.MornieSplashScreen
 import com.mornie.alarm.ui.theme.MornieTheme
 import com.mornie.alarm.ui.theme.ThemeMode
 import com.mornie.alarm.ui.theme.ThemeSchedule
@@ -29,44 +28,65 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val pendingRoute = MutableStateFlow<String?>(null)
-    private var pendingAlarmId = MutableStateFlow<Long?>(null)
+    private val pendingAlarmId = MutableStateFlow<Long?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setTheme(R.style.Theme_Mornie)
+        enableEdgeToEdge()
         val container = (application as MornieApp).container
         handleIntent(intent)
         restoreActiveRing()
         setContent {
-            val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
+            // null means "preferences have not loaded yet". We must not decide
+            // between onboarding and the main screen before this arrives.
+            val settingsState by container.settings.settings
+                .collectAsStateWithLifecycle<UserSettings?>(initialValue = null)
+            val settings = settingsState
             val route by pendingRoute.collectAsStateWithLifecycle()
             val alarmId by pendingAlarmId.collectAsStateWithLifecycle()
             val view = LocalView.current
-            val paletteDark = settings.themeMode == ThemeMode.MIDNIGHT.name ||
-                (settings.themeMode == ThemeMode.SYSTEM.name && isSystemInDarkThemeSafe())
-            LaunchedEffectDarkness(paletteDark, view)
+            val systemDark = isSystemInDarkThemeSafe()
+            val paletteDark = when (settings?.themeMode) {
+                ThemeMode.MIDNIGHT.name -> true
+                ThemeMode.SYSTEM.name, null -> systemDark
+                else -> false
+            }
+            LaunchedEffect(paletteDark, view) {
+                val window = (view.context as? android.app.Activity)?.window ?: return@LaunchedEffect
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !paletteDark
+                controller.isAppearanceLightNavigationBars = !paletteDark
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    window.statusBarColor = android.graphics.Color.TRANSPARENT
+                    window.navigationBarColor = android.graphics.Color.TRANSPARENT
+                }
+            }
             MornieTheme(
-                mode = settings.themeMode.toThemeMode(),
-                reduceMotion = settings.reduceMotion,
+                mode = settings?.themeMode?.toThemeMode() ?: ThemeMode.SYSTEM,
+                reduceMotion = settings?.reduceMotion ?: false,
                 schedule = ThemeSchedule(
-                    sunshineStartHour = settings.autoThemeSunshineHour,
-                    sunsetStartHour = settings.autoThemeSunsetHour,
-                    midnightStartHour = settings.autoThemeMidnightHour,
+                    sunshineStartHour = settings?.autoThemeSunshineHour ?: 6,
+                    sunsetStartHour = settings?.autoThemeSunsetHour ?: 17,
+                    midnightStartHour = settings?.autoThemeMidnightHour ?: 20,
                 ),
-                accentChoice = settings.primaryColor,
-                fontScale = settings.fontSize,
+                accentChoice = settings?.primaryColor ?: "sunshine",
+                fontScale = settings?.fontSize ?: 1f,
             ) {
                 CompositionLocalProvider(LocalAppContainer provides container) {
-                    MornieRoot(
-                        settings = settings,
-                        pendingRoute = route,
-                        pendingAlarmId = alarmId,
-                        onRouteConsumed = {
-                            pendingRoute.value = null
-                            pendingAlarmId.value = null
-                        },
-                    )
+                    if (settings == null) {
+                        MornieSplashScreen()
+                    } else {
+                        MornieRoot(
+                            settings = settings,
+                            pendingRoute = route,
+                            pendingAlarmId = alarmId,
+                            onRouteConsumed = {
+                                pendingRoute.value = null
+                                pendingAlarmId.value = null
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -123,17 +143,3 @@ class MainActivity : ComponentActivity() {
 }
 
 private fun String.toThemeMode(): ThemeMode = runCatching { ThemeMode.valueOf(this) }.getOrDefault(ThemeMode.SYSTEM)
-
-@androidx.compose.runtime.Composable
-private fun LaunchedEffectDarkness(dark: Boolean, view: android.view.View) {
-    androidx.compose.runtime.LaunchedEffect(dark, view) {
-        val window = (view.context as? android.app.Activity)?.window ?: return@LaunchedEffect
-        val controller = WindowCompat.getInsetsController(window, view)
-        controller.isAppearanceLightStatusBars = !dark
-        controller.isAppearanceLightNavigationBars = !dark
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            window.statusBarColor = android.graphics.Color.TRANSPARENT
-            window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        }
-    }
-}

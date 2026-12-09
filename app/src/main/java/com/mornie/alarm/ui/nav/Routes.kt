@@ -23,6 +23,7 @@ object Routes {
     const val WIDGET_GUIDE = "widget_guide"
     const val HISTORY = "history"
     const val MEDIA = "media"
+    const val ONBOARDING = "onboarding"
 
     const val ALARM_EDITOR = "alarm_edit?id={id}"
     const val HABIT_EDITOR = "habit_edit?id={id}"
@@ -32,5 +33,5 @@ object Routes {
     fun habitEditor(id: Long? = null) = "habit_edit?id=${id ?: -1L}"
     fun focusProfile(id: Long? = null) = "focus_profile?id=${id ?: -1L}"
 
-    val bottomDestinations = listOf(ALARMS, WORLD, TIMER, STOPWATCH, FOCUS)
+    val bottomDestinations = listOf(ALARMS, WORLD, TIMER, FOCUS, MORE)
 }

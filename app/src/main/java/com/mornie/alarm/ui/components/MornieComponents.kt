@@ -1,9 +1,16 @@
 package com.mornie.alarm.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -46,12 +54,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +76,7 @@ import com.mornie.alarm.ui.theme.Brown
 import com.mornie.alarm.ui.theme.Cream
 import com.mornie.alarm.ui.theme.LocalMorniePalette
 import com.mornie.alarm.ui.theme.Midnight
+import com.mornie.alarm.ui.theme.MornieMotion
 import com.mornie.alarm.ui.theme.MorniePalette
 import com.mornie.alarm.ui.theme.Sunshine
 import com.mornie.alarm.ui.theme.darken
@@ -76,24 +91,33 @@ val ScreenPadding = 20.dp
 @Composable
 fun momPalette(): MorniePalette = LocalMorniePalette.current
 
-/** Full-screen cream / midnight backdrop with a very soft directional light. */
+/**
+ * Full-screen backdrop. It is deliberately almost flat: a quiet base colour plus
+ * one soft warm glow behind the top of the page. The old large grey gradient made
+ * the dark theme muddy, so it is gone.
+ */
 @Composable
 fun MornieBackground(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val palette = LocalMorniePalette.current
-    val brush = Brush.verticalGradient(
-        colors = listOf(
-            palette.background,
-            palette.backgroundAlt.copy(alpha = 0.85f),
-            palette.background,
-        ),
-    )
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(brush),
+            .background(palette.background)
+            .drawBehind {
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            palette.backgroundAlt.copy(alpha = if (palette.isDark) 0.55f else 0.9f),
+                            palette.background.copy(alpha = 0f),
+                        ),
+                        center = Offset(size.width * 0.22f, -size.height * 0.02f),
+                        radius = size.width * 1.05f,
+                    ),
+                )
+            },
     ) { content() }
 }
 
@@ -130,8 +154,14 @@ fun PillButton(
     fillWidth: Boolean = true,
 ) {
     val palette = LocalMorniePalette.current
+    val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.965f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 700f),
+        label = "pillScale",
+    )
     val base = when (style) {
         PillStyle.Primary -> palette.accent
         PillStyle.Peach -> palette.peach
@@ -142,26 +172,40 @@ fun PillButton(
     }
     val contentColor = when (style) {
         PillStyle.Primary -> palette.onAccent
-        PillStyle.Peach -> if (palette.isDark) Brown else Color(0xFF4A2E25)
-        PillStyle.Mint -> Color(0xFF24402F)
-        PillStyle.Lavender -> Color(0xFF2E2447)
+        PillStyle.Peach -> if (palette.isDark) Color(0xFF3B241D) else Color(0xFF4A2E25)
+        PillStyle.Mint -> Color(0xFF1F3D2B)
+        PillStyle.Lavender -> Color(0xFF2B2142)
         PillStyle.Ghost -> palette.onSurface
         PillStyle.Danger -> if (palette.isDark) Midnight else Color.White
     }
-    val disabledBase = if (palette.isDark) palette.surfaceAlt else Color(0xFFE6D8C6)
-    val disabledContent = if (palette.isDark) palette.onSurfaceFaint else Color(0xFF9A8A7B)
-    val start = if (enabled) base.lighten(0.16f) else disabledBase
-    val end = if (enabled) base.darken(if (pressed) 0.18f else 0.06f) else disabledBase
+    val disabledBase = if (palette.isDark) palette.surfaceAlt else Color(0xFFE9DCCA)
+    val disabledContent = if (palette.isDark) palette.onSurfaceFaint else Color(0xFF8F7F70)
+    val start = if (enabled) base.lighten(0.14f) else disabledBase
+    val end = if (enabled) base.darken(if (pressed) 0.12f else 0.03f) else disabledBase
     val shape = PillShape
+    val elevation by animateDpAsState(
+        targetValue = when {
+            !enabled -> 0.dp
+            pressed -> 2.dp
+            style == PillStyle.Ghost -> 2.dp
+            else -> 7.dp
+        },
+        animationSpec = tween(MornieMotion.pressOut),
+        label = "pillElevation",
+    )
     Box(
         modifier = modifier
             .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
             .heightIn(min = 56.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .shadow(
-                elevation = if (enabled) 6.dp else 0.dp,
+                elevation = elevation,
                 shape = shape,
-                ambientColor = if (palette.isDark) Color.Transparent else base.copy(alpha = 0.35f),
-                spotColor = if (palette.isDark) Color.Transparent else base.copy(alpha = 0.5f),
+                ambientColor = if (palette.isDark) Color.Transparent else base.copy(alpha = 0.32f),
+                spotColor = if (palette.isDark) Color.Transparent else base.copy(alpha = 0.42f),
             )
             .clip(shape)
             .background(
@@ -175,12 +219,29 @@ fun PillButton(
                     )
                 },
             )
+            .then(
+                if (style == PillStyle.Ghost) {
+                    Modifier.border(1.dp, palette.outline.copy(alpha = 0.85f), shape)
+                } else {
+                    Modifier.drawBehind {
+                        drawLine(
+                            color = Color.White.copy(alpha = if (palette.isDark) 0.14f else 0.42f),
+                            start = Offset(size.width * 0.22f, 1.4f),
+                            end = Offset(size.width * 0.78f, 1.4f),
+                            strokeWidth = 1.4f,
+                        )
+                    }
+                },
+            )
             .clickable(
                 enabled = enabled,
                 role = Role.Button,
                 interactionSource = interaction,
                 indication = null,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onClick()
+                },
             )
             .padding(horizontal = 22.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center,
@@ -240,20 +301,56 @@ fun MornieCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = LocalMorniePalette.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val haptics = LocalHapticFeedback.current
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.987f else 1f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 620f),
+        label = "cardPress",
+    )
+    val surface = color ?: palette.surface
     val clickableModifier = if (onClick != null) {
-        Modifier.clickable(role = Role.Button, onClick = onClick)
+        Modifier.clickable(
+            role = Role.Button,
+            interactionSource = interaction,
+            indication = null,
+        ) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        }
     } else Modifier
     Column(
         modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .shadow(
                 elevation = if (palette.isDark) 0.dp else elevation,
                 shape = shape,
-                ambientColor = Color(0x1A5A4030),
-                spotColor = Color(0x1F5A4030),
+                ambientColor = palette.shadow.copy(alpha = 0.16f),
+                spotColor = palette.shadow.copy(alpha = 0.24f),
             )
             .clip(shape)
-            .background(color ?: palette.surface)
-            .then(if (border) Modifier.clip(shape) else Modifier)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        if (palette.isDark) surface.lighten(0.035f) else surface,
+                        surface,
+                        if (palette.isDark) surface.darken(0.04f) else surface.darken(0.012f),
+                    ),
+                ),
+            )
+            .then(
+                if (palette.isDark || border) {
+                    Modifier.border(
+                        1.dp,
+                        if (border) palette.accent.copy(alpha = 0.55f) else palette.outline.copy(alpha = 0.8f),
+                        shape,
+                    )
+                } else Modifier,
+            )
             .then(clickableModifier)
             .padding(contentPadding),
         content = content,
@@ -284,19 +381,47 @@ fun SectionHeader(
 @Composable
 fun MornieSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
     val palette = LocalMorniePalette.current
-    Switch(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        enabled = enabled,
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = if (palette.isDark) Midnight else palette.surface,
-            checkedTrackColor = palette.accent,
-            checkedBorderColor = Color.Transparent,
-            uncheckedThumbColor = if (palette.isDark) palette.onSurfaceMuted else Color(0xFFC9B9A8),
-            uncheckedTrackColor = if (palette.isDark) palette.surfaceAlt else Color(0xFFEFE2D2),
-            uncheckedBorderColor = Color.Transparent,
-        ),
+    val haptics = LocalHapticFeedback.current
+    val track by animateColorAsState(
+        targetValue = when {
+            !enabled -> palette.outline.copy(alpha = 0.45f)
+            checked -> palette.accent
+            else -> if (palette.isDark) palette.surfaceAlt else Color(0xFFE9DCCA)
+        },
+        animationSpec = tween(MornieMotion.switch),
+        label = "switchTrack",
     )
+    val offset by animateDpAsState(
+        targetValue = if (checked) 22.dp else 2.dp,
+        animationSpec = spring(dampingRatio = 0.66f, stiffness = 520f),
+        label = "switchThumb",
+    )
+    Box(
+        modifier = Modifier
+            .size(width = 52.dp, height = 32.dp)
+            .clip(PillShape)
+            .background(track)
+            .border(1.dp, if (palette.isDark) palette.outline.copy(alpha = 0.7f) else Color.Transparent, PillShape)
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onCheckedChange(it)
+                },
+            )
+            .padding(2.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = offset)
+                .size(26.dp)
+                .shadow(2.dp, CircleShape, ambientColor = palette.shadow.copy(alpha = 0.3f), spotColor = palette.shadow)
+                .background(if (checked) palette.onAccent else palette.surface, CircleShape),
+        )
+    }
 }
 
 @Composable
@@ -513,17 +638,43 @@ fun DayToggleRow(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalMorniePalette.current
+    val haptics = LocalHapticFeedback.current
     val days = listOf("M", "T", "W", "T", "F", "S", "S")
+    val names = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         days.forEachIndexed { index, label ->
             val selected = selectedMask and (1 shl index) != 0
+            val background by animateColorAsState(
+                targetValue = if (selected) palette.accent else palette.surfaceAlt,
+                animationSpec = tween(MornieMotion.switch),
+                label = "dayBackground",
+            )
+            val scale by animateFloatAsState(
+                targetValue = if (selected) 1.04f else 1f,
+                animationSpec = spring(dampingRatio = 0.6f, stiffness = 600f),
+                label = "dayScale",
+            )
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = 46.dp)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .shadow(
+                        elevation = if (selected && !palette.isDark) 3.dp else 0.dp,
+                        shape = CircleShape,
+                        ambientColor = palette.shadow.copy(alpha = 0.18f),
+                        spotColor = palette.shadow.copy(alpha = 0.22f),
+                    )
                     .clip(CircleShape)
-                    .background(if (selected) palette.accent else palette.surfaceAlt)
-                    .clickable(role = Role.Checkbox, onClick = { onToggle(1 shl index) }),
+                    .background(background)
+                    .clickable(role = Role.Checkbox) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggle(1 shl index)
+                    }
+                    .semantics { contentDescription = "$names${if (selected) ", selected" else ""}" },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -583,14 +734,22 @@ fun TimeCard(
     val palette = LocalMorniePalette.current
     Column(
         modifier = modifier
-            .shadow(4.dp, CardShape, ambientColor = Color(0x1A5A4030), spotColor = Color(0x1F5A4030))
+            .shadow(
+                elevation = if (palette.isDark) 0.dp else 9.dp,
+                shape = CardShape,
+                ambientColor = base.copy(alpha = 0.26f),
+                spotColor = base.copy(alpha = 0.38f),
+            )
             .clip(CardShape)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(base.lighten(0.2f), base, base.darken(0.12f)),
+                    colors = listOf(base.lighten(0.16f), base, base.darken(0.1f)),
                     start = Offset.Zero,
                     end = Offset(700f, 260f),
                 ),
+            )
+            .then(
+                if (palette.isDark) Modifier.border(1.dp, palette.highlight, CardShape) else Modifier,
             )
             .padding(20.dp),
         content = content,
