@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
@@ -47,12 +48,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mornie.alarm.audio.AudioDownloader
 import com.mornie.alarm.audio.AudioFolderScanner
-import com.mornie.alarm.audio.AudioPreviewPlayer
 import com.mornie.alarm.audio.FolderTrack
+import com.mornie.alarm.audio.rememberSoundPreviewController
 import com.mornie.alarm.core.LocalAppContainer
 import com.mornie.alarm.data.BuiltInSounds
 import com.mornie.alarm.data.MediaAssetEntity
 import com.mornie.alarm.data.UserSettings
+import com.mornie.alarm.ui.components.AudioTrimmerSheet
 import com.mornie.alarm.ui.components.InlineError
 import com.mornie.alarm.ui.components.MornieCard
 import com.mornie.alarm.ui.components.MornieScaffold
@@ -80,8 +82,9 @@ fun MediaScreen(onBack: () -> Unit) {
     val settings by container.settings.settings.collectAsStateWithLifecycle(UserSettings())
     val assets by container.db.mediaDao().observeAll().collectAsStateWithLifecycle(emptyList())
     val prefs = remember { context.getSharedPreferences("mornie_media", android.content.Context.MODE_PRIVATE) }
-    val player = remember { AudioPreviewPlayer() }
-    var playingRef by remember { mutableStateOf<String?>(null) }
+    val player = rememberSoundPreviewController()
+    val previewState by player.state.collectAsStateWithLifecycle()
+    var trimTarget by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -112,16 +115,12 @@ fun MediaScreen(onBack: () -> Unit) {
     }
 
     fun preview(ref: String) {
-        if (playingRef == ref) {
+        if (previewState.ref == ref && previewState.active) {
             player.stop()
-            playingRef = null
-            return
+        } else {
+            player.play(ref, settings.defaultAlarmVolumeSafe())
         }
-        player.play(context, ref)
-        playingRef = ref
     }
-
-    DisposableEffect(Unit) { onDispose { player.stop() } }
 
     fun useAsAlarm(ref: String) {
         scope.launch {
@@ -162,10 +161,11 @@ fun MediaScreen(onBack: () -> Unit) {
             items(BuiltInSounds.all) { sound ->
                 SoundRow(
                     title = sound.title,
-                    subtitle = sound.description,
-                    playing = playingRef == sound.ref,
+                    subtitle = "${sound.category} · ${sound.description}",
+                    playing = previewState.ref == sound.ref && previewState.active,
                     onPlay = { preview(sound.ref) },
                     onUse = { useAsAlarm(sound.ref) },
+                    onTrim = if (sound.ref.startsWith("system:")) null else ({ trimTarget = sound.ref }),
                 )
             }
             item {
@@ -188,9 +188,10 @@ fun MediaScreen(onBack: () -> Unit) {
                         if (asset.sizeBytes > 0) append(" · ${formatSize(asset.sizeBytes)}")
                         append(" · offline ready")
                     },
-                    playing = playingRef == asset.ref,
+                    playing = previewState.ref == asset.ref && previewState.active,
                     onPlay = { preview(asset.ref) },
                     onUse = { useAsAlarm(asset.ref) },
+                    onTrim = { trimTarget = asset.ref },
                     favorite = asset.favorite,
                     onFavorite = {
                         scope.launch { container.db.mediaDao().setFavorite(asset.ref, !asset.favorite) }
@@ -356,10 +357,25 @@ fun MediaScreen(onBack: () -> Unit) {
                     },
                 )
             }
+            previewState.error?.let { message -> item { InlineError(text = message) } }
             status?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.success) } }
             error?.let { item { InlineError(text = it) } }
             item { Spacer(Modifier.height(20.dp)) }
         }
+    }
+
+    trimTarget?.let { target ->
+        AudioTrimmerSheet(
+            soundRef = target,
+            onApply = { trimmed ->
+                trimTarget = null
+                scope.launch {
+                    container.settings.setDefaultAlarmSound(trimmed)
+                    status = "Trimmed clip saved as your default alarm sound."
+                }
+            },
+            onDismiss = { trimTarget = null },
+        )
     }
 
     if (showTracks) {
@@ -405,6 +421,7 @@ private fun SoundRow(
     favorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    onTrim: (() -> Unit)? = null,
 ) {
     val palette = LocalMorniePalette.current
     Row(
@@ -436,6 +453,11 @@ private fun SoundRow(
                 )
             }
         }
+        if (onTrim != null) {
+            IconButton(onClick = onTrim) {
+                Icon(Icons.Rounded.ContentCut, contentDescription = "Trim sound", tint = palette.onSurfaceMuted, modifier = Modifier.size(18.dp))
+            }
+        }
         TextButton(onClick = onUse) { Text("Use", color = palette.onSurfaceMuted) }
         if (onDelete != null) {
             IconButton(onClick = onDelete) {
@@ -453,6 +475,8 @@ private fun ValueLine(title: String, value: String) {
         Text(value, style = MaterialTheme.typography.bodyMedium, color = palette.onSurface)
     }
 }
+
+private fun com.mornie.alarm.data.UserSettings.defaultAlarmVolumeSafe(): Float = 0.8f
 
 private fun soundName(ref: String, assets: List<MediaAssetEntity>): String =
     BuiltInSounds.all.firstOrNull { it.ref == ref }?.title
