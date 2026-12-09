@@ -128,7 +128,11 @@ fun MornieNavHost(navController: NavHostController) {
                 arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L }),
             ) { entry ->
                 val id = entry.arguments?.getLong("id") ?: -1L
-                AlarmEditorScreen(alarmId = id.takeIf { it > 0 }, onBack = { navController.popBackStack() })
+                AlarmEditorScreen(
+                    alarmId = id.takeIf { it > 0 },
+                    onBack = { navController.popBackStack() },
+                    onOpenHabits = { navController.navigate(Routes.HABITS) },
+                )
             }
             composable(
                 route = Routes.HABIT_EDITOR,

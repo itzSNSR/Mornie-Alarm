@@ -30,7 +30,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Keyboard
@@ -448,6 +450,7 @@ private fun PeriodPill(label: String, selected: Boolean, onClick: () -> Unit) {
 fun MornieSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    scroll: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = LocalMorniePalette.current
@@ -473,6 +476,7 @@ fun MornieSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(horizontal = MornieSpacing.lg)
                 .padding(bottom = 30.dp),
             content = content,

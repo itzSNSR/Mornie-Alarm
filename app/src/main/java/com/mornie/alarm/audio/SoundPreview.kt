@@ -139,6 +139,11 @@ class SoundPreviewController(private val context: Context) {
         }
     }
 
+    /** Changes the live preview volume without restarting the sound. */
+    fun setVolume(volume: Float) {
+        runCatching { player?.volume = volume.coerceIn(0f, 1f) }
+    }
+
     fun stop() {
         progressJob?.cancel()
         progressJob = null
