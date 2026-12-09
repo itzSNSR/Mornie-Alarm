@@ -19,3 +19,6 @@ dist/
 # Design and third-party reference material is kept locally, never committed.
 Ui and Reference/
 Third Party Reference/
+
+# Local scratch files
+/tmp/

@@ -9,7 +9,6 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.common.ClippingConfiguration
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +77,7 @@ class SoundPreviewController(private val context: Context) {
             exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             val itemBuilder = MediaItem.Builder().setUri(resolved.uri)
             if (resolved.startMs > 0L || resolved.endMs > resolved.startMs) {
-                val clip = ClippingConfiguration.Builder()
+                val clip = MediaItem.ClippingConfiguration.Builder()
                     .setStartPositionMs(resolved.startMs.coerceAtLeast(0L))
                 if (resolved.endMs > resolved.startMs) clip.setEndPositionMs(resolved.endMs)
                 itemBuilder.setClippingConfiguration(clip.build())

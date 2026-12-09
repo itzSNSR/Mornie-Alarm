@@ -35,7 +35,7 @@ data class AlarmReadiness(val items: List<ReadinessItem>) {
     fun item(id: String): ReadinessItem? = items.firstOrNull { it.id == id }
 }
 
-object AlarmReadiness {
+object AlarmPermissions {
 
     const val EXACT = "exact"
     const val BATTERY = "battery"

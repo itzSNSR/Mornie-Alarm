@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.compose.rememberNavController
+import com.mornie.alarm.core.AlarmPermissions
 import com.mornie.alarm.core.AlarmReadiness
 import com.mornie.alarm.core.LocalAppContainer
 import com.mornie.alarm.data.UserSettings
@@ -44,7 +45,7 @@ fun MornieRoot(
     }
 
     val readiness = remember(permissionRefresh, settings.onboardingComplete) {
-        AlarmReadiness.evaluate(context)
+        AlarmPermissions.evaluate(context)
     }
 
     if (!settings.onboardingComplete) {

@@ -5,7 +5,6 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
-import androidx.media3.common.ClippingConfiguration
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -82,7 +81,7 @@ class AlarmAudioPlayer(private val context: Context) {
             })
             val itemBuilder = MediaItem.Builder().setUri(resolved.uri)
             if (resolved.startMs > 0L || resolved.endMs > resolved.startMs) {
-                val clip = ClippingConfiguration.Builder()
+                val clip = MediaItem.ClippingConfiguration.Builder()
                     .setStartPositionMs(resolved.startMs.coerceAtLeast(0L))
                 if (resolved.endMs > resolved.startMs) clip.setEndPositionMs(resolved.endMs)
                 itemBuilder.setClippingConfiguration(clip.build())

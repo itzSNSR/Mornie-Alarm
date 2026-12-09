@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.mornie.alarm.core.AlarmPermissions
 import com.mornie.alarm.core.AlarmReadiness
 import com.mornie.alarm.core.Notifications
 import com.mornie.alarm.ui.components.MornieCard
@@ -83,7 +84,7 @@ fun AlarmSetupScreen(
     val palette = LocalMorniePalette.current
     var refresh by remember { mutableIntStateOf(0) }
     var oemExpanded by remember { mutableStateOf(false) }
-    val readiness = remember(refresh) { AlarmReadiness.evaluate(context) }
+    val readiness = remember(refresh) { AlarmPermissions.evaluate(context) }
     val progress by animateFloatAsState(
         targetValue = if (readiness.totalCount == 0) 1f else readiness.grantedCount.toFloat() / readiness.totalCount,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = 220f),
@@ -106,21 +107,21 @@ fun AlarmSetupScreen(
 
     fun allow(id: String) {
         when (id) {
-            AlarmReadiness.NOTIFICATIONS -> {
+            AlarmPermissions.NOTIFICATIONS -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    !AlarmReadiness.notificationsPermissionGranted(context)
+                    !AlarmPermissions.notificationsPermissionGranted(context)
                 ) {
                     notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
-                    open(AlarmReadiness.notificationSettingsIntent(context))
+                    open(AlarmPermissions.notificationSettingsIntent(context))
                 }
             }
-            AlarmReadiness.EXACT -> open(AlarmReadiness.exactAlarmSettingsIntent(context))
-            AlarmReadiness.BATTERY -> {
-                open(AlarmReadiness.batterySettingsIntent(context))
+            AlarmPermissions.EXACT -> open(AlarmPermissions.exactAlarmSettingsIntent(context))
+            AlarmPermissions.BATTERY -> {
+                open(AlarmPermissions.batterySettingsIntent(context))
             }
-            AlarmReadiness.FULL_SCREEN -> open(AlarmReadiness.fullScreenSettingsIntent(context))
-            AlarmReadiness.OVERLAY -> open(AlarmReadiness.overlaySettingsIntent(context))
+            AlarmPermissions.FULL_SCREEN -> open(AlarmPermissions.fullScreenSettingsIntent(context))
+            AlarmPermissions.OVERLAY -> open(AlarmPermissions.overlaySettingsIntent(context))
         }
     }
 
@@ -185,11 +186,11 @@ fun AlarmSetupScreen(
                 }
                 items(5) { index ->
                     val id = listOf(
-                        AlarmReadiness.BATTERY,
-                        AlarmReadiness.EXACT,
-                        AlarmReadiness.NOTIFICATIONS,
-                        AlarmReadiness.FULL_SCREEN,
-                        AlarmReadiness.OVERLAY,
+                        AlarmPermissions.BATTERY,
+                        AlarmPermissions.EXACT,
+                        AlarmPermissions.NOTIFICATIONS,
+                        AlarmPermissions.FULL_SCREEN,
+                        AlarmPermissions.OVERLAY,
                     )[index]
                     val item = readiness.item(id) ?: return@items
                     PermissionCard(
@@ -386,10 +387,10 @@ private fun OemHint(name: String, text: String) {
 }
 
 private fun iconFor(id: String): ImageVector = when (id) {
-    AlarmReadiness.BATTERY -> Icons.Rounded.BatteryChargingFull
-    AlarmReadiness.EXACT -> Icons.Rounded.Schedule
-    AlarmReadiness.NOTIFICATIONS -> Icons.Rounded.NotificationsActive
-    AlarmReadiness.FULL_SCREEN -> Icons.Rounded.Alarm
-    AlarmReadiness.OVERLAY -> Icons.Rounded.Layers
+    AlarmPermissions.BATTERY -> Icons.Rounded.BatteryChargingFull
+    AlarmPermissions.EXACT -> Icons.Rounded.Schedule
+    AlarmPermissions.NOTIFICATIONS -> Icons.Rounded.NotificationsActive
+    AlarmPermissions.FULL_SCREEN -> Icons.Rounded.Alarm
+    AlarmPermissions.OVERLAY -> Icons.Rounded.Layers
     else -> Icons.Rounded.RadioButtonUnchecked
 }
