@@ -58,6 +58,7 @@ class RingService : LifecycleService() {
     private var currentHabitId: Long = -1L
     private var foregroundStarted = false
     private var finished = false
+    private var alarmOverlay: AlarmOverlay? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -235,6 +236,19 @@ class RingService : LifecycleService() {
         audioFocus.request()
 
         postRingingNotification(missions, maxSnoozes - currentSnoozesUsed, player.wasFallbackUsed())
+
+        // If Android cannot present the full-screen alarm, a small control strip
+        // is the supported fallback. It only appears when the user has granted
+        // overlay access and is removed the moment the alarm ends.
+        if (!com.mornie.alarm.core.AlarmPermissions.canUseFullScreen(this)) {
+            alarmOverlay = AlarmOverlay(this).also { overlay ->
+                overlay.show(currentLabel) {
+                    runCatching {
+                        startActivity(RingActivity.intent(this, currentAlarmId))
+                    }
+                }
+            }
+        }
     }
 
     private fun postRingingNotification(missions: List<MissionConfig>, snoozesLeft: Int, fallback: Boolean) {
@@ -494,6 +508,8 @@ class RingService : LifecycleService() {
 
     private fun stopEverything() {
         finished = true
+        alarmOverlay?.hide()
+        alarmOverlay = null
         timeoutJob?.cancel()
         habitStopJob?.cancel()
         audioPlayer?.stop()

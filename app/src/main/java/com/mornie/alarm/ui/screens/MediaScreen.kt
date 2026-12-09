@@ -118,7 +118,7 @@ fun MediaScreen(onBack: () -> Unit) {
         if (previewState.ref == ref && previewState.active) {
             player.stop()
         } else {
-            player.play(ref, settings.defaultAlarmVolumeSafe())
+            player.play(ref, 0.8f)
         }
     }
 
@@ -475,8 +475,6 @@ private fun ValueLine(title: String, value: String) {
         Text(value, style = MaterialTheme.typography.bodyMedium, color = palette.onSurface)
     }
 }
-
-private fun com.mornie.alarm.data.UserSettings.defaultAlarmVolumeSafe(): Float = 0.8f
 
 private fun soundName(ref: String, assets: List<MediaAssetEntity>): String =
     BuiltInSounds.all.firstOrNull { it.ref == ref }?.title
