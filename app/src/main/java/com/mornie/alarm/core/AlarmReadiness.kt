@@ -44,7 +44,6 @@ object AlarmPermissions {
     const val OVERLAY = "overlay"
 
     fun evaluate(context: Context): AlarmReadiness {
-        val paletteHints = false
         val exactApplicable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val exactGranted = !exactApplicable ||
             (context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true)
