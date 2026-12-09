@@ -316,7 +316,7 @@ private fun AddCitySheet(
                 start = 20.dp,
                 end = 20.dp,
                 top = padding.calculateTopPadding() + 8.dp,
-                bottom = 40.dp,
+                bottom = 132.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -403,7 +403,7 @@ private fun ManageCitiesScreen(
                 start = 20.dp,
                 end = 20.dp,
                 top = padding.calculateTopPadding() + 8.dp,
-                bottom = 40.dp,
+                bottom = 132.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -468,7 +468,7 @@ private fun CompareTimesScreen(
                 start = 20.dp,
                 end = 20.dp,
                 top = padding.calculateTopPadding() + 8.dp,
-                bottom = 40.dp,
+                bottom = 132.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -538,7 +538,7 @@ private fun CityDetailScreen(city: WorldClockCityEntity, now: Long, is24: Boolea
                 start = 20.dp,
                 end = 20.dp,
                 top = padding.calculateTopPadding() + 8.dp,
-                bottom = 40.dp,
+                bottom = 132.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

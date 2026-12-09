@@ -61,6 +61,7 @@ fun MoreScreen(
         MoreItem("Habits & reminders", "Gentle nudges, optional sounds", Icons.Rounded.Checklist, Routes.HABITS),
         MoreItem("Bedtime", "Wind down and wake gently", Icons.Rounded.Bedtime, Routes.BEDTIME),
         MoreItem("Pomodoro", "Focus and break cycles", Icons.Rounded.Timer, Routes.POMODORO),
+        MoreItem("Stopwatch", "Time a run, a task or a lap", Icons.Rounded.Timer, Routes.STOPWATCH),
         MoreItem("Morning motivation", "Your own reading ritual", Icons.Rounded.AutoStories, Routes.MOTIVATION),
         MoreItem("QR & barcode mission", "Register a physical code", Icons.Rounded.QrCode2, Routes.CODES),
         MoreItem("Music library", "Alarm sounds and downloads", Icons.Rounded.MusicNote, Routes.MEDIA),
@@ -78,7 +79,7 @@ fun MoreScreen(
                 start = 20.dp,
                 end = 20.dp,
                 top = padding.calculateTopPadding() + 12.dp,
-                bottom = 40.dp,
+                bottom = 132.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

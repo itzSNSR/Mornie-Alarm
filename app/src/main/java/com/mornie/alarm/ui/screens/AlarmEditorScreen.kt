@@ -81,6 +81,7 @@ import com.mornie.alarm.data.BuiltInSounds
 import com.mornie.alarm.data.MissionConfig
 import com.mornie.alarm.data.MissionType
 import com.mornie.alarm.data.UserSettings
+import com.mornie.alarm.ui.components.AudioTrimmerSheet
 import com.mornie.alarm.ui.components.CardShape
 import com.mornie.alarm.ui.components.Chip
 import com.mornie.alarm.ui.components.DayToggleRow
@@ -170,6 +171,7 @@ fun AlarmEditorScreen(
     var configuringMission by remember { mutableStateOf<MissionConfig?>(null) }
     var previewMission by remember { mutableStateOf<MissionConfig?>(null) }
     var showAlarmPreview by remember { mutableStateOf(false) }
+    var showTrimmer by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     val soundPreview = rememberSoundPreviewController()
@@ -516,11 +518,23 @@ fun AlarmEditorScreen(
                             )
                             Text("${(volume * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceMuted)
                         }
-                        PillButton(
-                            text = "Change or preview sounds",
-                            style = PillStyle.Ghost,
-                            onClick = { showSoundSheet = true },
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PillButton(
+                                text = "Change sound",
+                                style = PillStyle.Ghost,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showSoundSheet = true },
+                            )
+                            PillButton(
+                                text = "Trim",
+                                style = PillStyle.Ghost,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    soundPreview.stop()
+                                    showTrimmer = true
+                                },
+                            )
+                        }
                         Spacer(Modifier.height(8.dp))
                         SettingRow(
                             title = "Gradual volume",
@@ -805,6 +819,17 @@ fun AlarmEditorScreen(
             volume = volume,
             is24 = is24,
             onDismiss = { previewMission = null },
+        )
+    }
+    if (showTrimmer) {
+        AudioTrimmerSheet(
+            soundRef = soundRef,
+            onApply = { trimmed ->
+                soundRef = trimmed
+                showTrimmer = false
+                soundPreview.stop()
+            },
+            onDismiss = { showTrimmer = false },
         )
     }
     if (showAlarmPreview) {
