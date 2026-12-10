@@ -20,8 +20,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -184,17 +188,26 @@ private fun RingScreen(alarmId: Long, onFinished: () -> Unit) {
 
     Box(Modifier.fillMaxSize()) {
         RingWallpaper(current.wallpaperRef, current.wallpaperDim)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 22.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        Column(Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 22.dp)
+                        .padding(vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
             Text(
                 date.uppercase(Locale.getDefault()),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.78f),
-                modifier = Modifier.padding(top = 18.dp),
             )
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.Bottom) {
@@ -237,52 +250,66 @@ private fun RingScreen(alarmId: Long, onFinished: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
-            Spacer(Modifier.weight(1f))
-            if (current.usedFallbackSound) {
-                Text(
-                    "Your chosen sound could not be played · Mornie's built-in chime is ringing",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(8.dp))
+                }
             }
-            if (current.kind == AlarmKind.TASK) {
-                Text(
-                    "${current.missions.size} wake-up mission${if (current.missions.size == 1) "" else "s"} ahead",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.8f),
-                )
-                Spacer(Modifier.height(8.dp))
-                PillButton(
-                    text = "Start wake-up missions",
-                    style = PillStyle.Primary,
-                    onClick = { missionActive = true },
-                )
-            } else {
-                PillButton(text = "Dismiss", onClick = {
-                    control(context, RingService.ACTION_DISMISS, current.alarmId, current.scheduledAt)
-                    onFinished()
-                })
-            }
-            if (current.snoozeMinutes > 0 && current.snoozesUsed < current.maxSnoozes) {
-                Spacer(Modifier.height(10.dp))
-                PillButton(
-                    text = "Snooze ${current.snoozeMinutes} min · ${current.maxSnoozes - current.snoozesUsed} left",
-                    style = PillStyle.Ghost,
-                    onClick = {
-                        control(context, RingService.ACTION_SNOOZE, current.alarmId, current.scheduledAt)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.30f)),
+                        ),
+                    )
+                    .navigationBarsPadding()
+                    .padding(horizontal = 22.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (current.usedFallbackSound) {
+                    Text(
+                        "Your chosen sound could not be played · Mornie's built-in chime is ringing",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.8f),
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (current.kind == AlarmKind.TASK) {
+                    Text(
+                        "${current.missions.size} wake-up mission${if (current.missions.size == 1) "" else "s"} ahead",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.85f),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    PillButton(
+                        text = "Start wake-up missions",
+                        style = PillStyle.Primary,
+                        onClick = { missionActive = true },
+                    )
+                } else {
+                    PillButton(text = "Dismiss", onClick = {
+                        control(context, RingService.ACTION_DISMISS, current.alarmId, current.scheduledAt)
                         onFinished()
-                    },
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            TextButton(onClick = { showEmergency = true }) {
-                Text(
-                    "Emergency dismissal",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.65f),
-                )
+                    })
+                }
+                if (current.snoozeMinutes > 0 && current.snoozesUsed < current.maxSnoozes) {
+                    Spacer(Modifier.height(10.dp))
+                    PillButton(
+                        text = "Snooze ${current.snoozeMinutes} min · ${current.maxSnoozes - current.snoozesUsed} left",
+                        style = PillStyle.Ghost,
+                        onClick = {
+                            control(context, RingService.ACTION_SNOOZE, current.alarmId, current.scheduledAt)
+                            onFinished()
+                        },
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                TextButton(onClick = { showEmergency = true }) {
+                    Text(
+                        "Emergency dismissal",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White.copy(alpha = 0.75f),
+                    )
+                }
             }
         }
     }
@@ -320,7 +347,7 @@ private fun RingWallpaper(ref: String?, dim: Float) {
                     .background(Brush.verticalGradient(listOf(top, bottom))),
             )
         }
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = (0.15f + dim * 0.55f).coerceIn(0f, 0.8f))))
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = (0.25f + dim * 0.50f).coerceIn(0f, 0.8f))))
     }
 }
 

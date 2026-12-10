@@ -247,12 +247,12 @@ class FocusService : LifecycleService() {
                 )
             }
         }
-        Notifications.cancel(this, NotificationIds.FOCUS)
-        Notifications.cancel(this, NotificationIds.POMODORO)
         if (foregroundStarted) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             foregroundStarted = false
         }
+        Notifications.cancel(this, NotificationIds.FOCUS)
+        Notifications.cancel(this, NotificationIds.POMODORO)
         FocusBlocker.clear(this)
         stopSelf()
     }

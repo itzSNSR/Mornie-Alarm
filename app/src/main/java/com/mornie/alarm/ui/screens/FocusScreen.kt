@@ -3,6 +3,7 @@ package com.mornie.alarm.ui.screens
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.view.View
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.Crossfade
@@ -380,9 +381,27 @@ private fun ImmersiveFocusSession(
     DisposableEffect(activity) {
         val window = activity?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        controller?.hide(WindowInsetsCompat.Type.systemBars())
-        controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        val previousUi = view.systemUiVisibility
+        view.keepScreenOn = true
+        @Suppress("DEPRECATION")
+        fun applyImmersive() {
+            view.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                )
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
+            controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        applyImmersive()
+        view.post { applyImmersive() }
         onDispose {
+            view.keepScreenOn = false
+            @Suppress("DEPRECATION")
+            view.systemUiVisibility = previousUi
             controller?.show(WindowInsetsCompat.Type.systemBars())
         }
     }

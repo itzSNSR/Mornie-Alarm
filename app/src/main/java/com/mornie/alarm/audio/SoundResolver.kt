@@ -1,6 +1,7 @@
 package com.mornie.alarm.audio
 
 import android.content.Context
+import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.Settings
@@ -112,10 +113,27 @@ object SoundResolver {
     fun rawUri(context: Context, resId: Int): Uri =
         Uri.parse("android.resource://${context.packageName}/$resId")
 
+    /** Prefer the AOSP sound picker over file-manager apps that also claim the intent. */
+    fun ringtonePickerIntent(context: Context, existing: Uri?): Intent {
+        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose an alarm tone")
+            if (existing != null) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing)
+        }
+        val systemPicker = context.packageManager.queryIntentActivities(intent, 0)
+            .map { it.activityInfo.packageName }
+            .firstOrNull { it == "com.android.soundpicker" || it == "com.android.settings" }
+        if (systemPicker != null) intent.setPackage(systemPicker)
+        return intent
+    }
+
     fun displayName(context: Context, ref: String?): String {
         if (ref.isNullOrBlank()) return "Golden Sunrise"
         val base = splitTrim(ref).first
         BuiltInSounds.all.firstOrNull { it.ref == base }?.let { return it.title }
+        if (base.startsWith("/") && File(base).name.startsWith("mornie_tone_")) return "Device alarm tone"
         if (base.startsWith("content://") || base.startsWith("file://")) {
             return base.substringAfterLast('/').substringAfterLast('%').ifBlank { "Custom audio" }
         }

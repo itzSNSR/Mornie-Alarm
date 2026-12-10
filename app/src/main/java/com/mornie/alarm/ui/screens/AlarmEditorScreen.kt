@@ -345,11 +345,17 @@ fun AlarmEditorScreen(
         },
     ) { padding ->
         LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding(),
+                ),
             contentPadding = PaddingValues(
                 start = MornieSpacing.screen,
                 end = MornieSpacing.screen,
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                top = 8.dp,
+                bottom = 16.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -634,13 +640,7 @@ fun AlarmEditorScreen(
                             onClick = {
                                 val existing = SoundResolver.resolve(context, soundRef)
                                 ringtonePicker.launch(
-                                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose an alarm tone")
-                                        if (existing != null) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing)
-                                    },
+                                    SoundResolver.ringtonePickerIntent(context, existing),
                                 )
                             },
                         )

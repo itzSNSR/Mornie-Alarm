@@ -368,13 +368,7 @@ fun MediaScreen(onBack: () -> Unit) {
                         onClick = {
                             val existing = SoundResolver.resolve(context, settings.defaultAlarmSound)
                             ringtonePicker.launch(
-                                Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-                                    putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose an alarm tone")
-                                    if (existing != null) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing)
-                                },
+                                SoundResolver.ringtonePickerIntent(context, existing),
                             )
                         },
                     )
@@ -458,9 +452,7 @@ fun MediaScreen(onBack: () -> Unit) {
                                                         localPath = file.absolutePath,
                                                         originUrl = track.audioUrl,
                                                         sizeBytes = file.length(),
-                                                        license = track.attribution.ifBlank {
-                                                            "CC ${track.license.uppercase()} ${track.licenseVersion}".trim()
-                                                        },
+                                                        license = track.attribution.ifBlank { track.licenseText() },
                                                     ),
                                                 )
                                                 status = "Downloaded “${track.title}”. It is ready offline."
@@ -659,7 +651,7 @@ private fun OnlineTrackRow(
         Column(Modifier.weight(1f)) {
             Text(track.title, style = MaterialTheme.typography.titleSmall, color = palette.onSurface, maxLines = 1)
             Text(
-                "${track.creator} · CC ${track.license.uppercase()} ${track.licenseVersion}",
+                "${track.creator} · ${track.licenseText()}",
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.onSurfaceMuted,
                 maxLines = 1,
@@ -672,6 +664,12 @@ private fun OnlineTrackRow(
             Text(if (downloading) "…" else "Download", color = palette.onSurfaceMuted)
         }
     }
+}
+
+private fun OnlineTrack.licenseText(): String {
+    val normalized = license.trim().uppercase()
+    val name = if (normalized.startsWith("CC")) normalized else "CC $normalized"
+    return listOf(name, licenseVersion.trim()).filter { it.isNotBlank() }.joinToString(" ")
 }
 
 private fun formatSize(bytes: Long): String =

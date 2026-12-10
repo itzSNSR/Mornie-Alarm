@@ -525,6 +525,9 @@ class RingService : LifecycleService() {
                 ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 foregroundStarted = false
             }
+            // Some OEMs leave a detached foreground notification behind; cancel it
+            // again after the service has given up ownership.
+            if (currentAlarmId > 0) Notifications.cancel(this, notificationId())
         }
         wakeLock?.let { lock ->
             runCatching { if (lock.isHeld) lock.release() }
