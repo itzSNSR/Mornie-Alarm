@@ -1,8 +1,11 @@
 package com.mornie.alarm.ui.screens
 
+import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
+import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -36,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,6 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mornie.alarm.audio.AudioDownloader
 import com.mornie.alarm.audio.AudioFolderScanner
+import com.mornie.alarm.audio.OnlineTrack
+import com.mornie.alarm.audio.OpenverseProvider
+import com.mornie.alarm.audio.SoundResolver
 import com.mornie.alarm.audio.FolderTrack
 import com.mornie.alarm.audio.rememberSoundPreviewController
 import com.mornie.alarm.core.LocalAppContainer
@@ -93,10 +100,37 @@ fun MediaScreen(onBack: () -> Unit) {
     var folderScanning by remember { mutableStateOf(false) }
     var showTracks by remember { mutableStateOf(false) }
 
+    var onlineQuery by remember { mutableStateOf("") }
+    var onlineTracks by remember { mutableStateOf<List<OnlineTrack>>(emptyList()) }
+    var onlineLoading by remember { mutableStateOf(false) }
+    var onlineSearched by remember { mutableStateOf(false) }
+    var onlineError by remember { mutableStateOf<String?>(null) }
+    var onlineDownloading by remember { mutableStateOf<String?>(null) }
+    var onlineProgress by remember { mutableIntStateOf(0) }
+
     var url by remember { mutableStateOf("") }
     var downloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableStateOf(0) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
+
+    val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = pickedRingtoneUri(result.data)
+            if (uri != null) {
+                scope.launch {
+                    error = null
+                    status = "Copying the selected tone…"
+                    AudioDownloader.importUri(context, uri).fold(
+                        onSuccess = { file ->
+                            container.settings.setDefaultAlarmSound(file.absolutePath)
+                            status = "Device tone copied and set as your default alarm sound."
+                        },
+                        onFailure = { error = it.message ?: "That tone could not be copied." },
+                    )
+                }
+            }
+        }
+    }
 
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -320,17 +354,132 @@ fun MediaScreen(onBack: () -> Unit) {
             }
             item {
                 MornieCard(contentPadding = PaddingValues(16.dp)) {
-                    Text("Online music providers", style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
+                    Text("Device alarm tones", style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
                     Text(
-                        "No music search provider is enabled in this build. Mornie does not bypass streaming service protections, DRM or provider terms, and a downloaded music library is not required for any alarm feature. Direct, authorised audio links and local files are supported today.",
+                        "Pick a tone from this phone. Mornie copies it into private storage, so the alarm does not depend on a temporary provider permission.",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.onSurfaceMuted,
                     )
+                    Spacer(Modifier.height(8.dp))
+                    PillButton(
+                        text = "Choose a device alarm tone",
+                        leading = Icons.Rounded.MusicNote,
+                        style = PillStyle.Ghost,
+                        onClick = {
+                            val existing = SoundResolver.resolve(context, settings.defaultAlarmSound)
+                            ringtonePicker.launch(
+                                Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                    putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose an alarm tone")
+                                    if (existing != null) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing)
+                                },
+                            )
+                        },
+                    )
+                }
+            }
+            item {
+                MornieCard(contentPadding = PaddingValues(16.dp)) {
+                    Text("Online music", style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
                     Text(
-                        "YouTube, Spotify and similar services are deliberately not integrated: downloading their catalogues would violate their terms and Google Play policy.",
+                        "Search Creative Commons audio from Openverse. Results are CC0 or CC BY, and the attribution is saved with each download.",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.onSurfaceMuted,
                     )
+                    Spacer(Modifier.height(8.dp))
+                    MornieTextField(
+                        label = "Search online music",
+                        value = onlineQuery,
+                        onValueChange = { onlineQuery = it },
+                        singleLine = true,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    if (onlineLoading) {
+                        Text("Searching Openverse…", style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceMuted)
+                    } else {
+                        PillButton(
+                            text = "Search online",
+                            enabled = onlineQuery.trim().length >= 2,
+                            onClick = {
+                                onlineLoading = true
+                                onlineSearched = true
+                                onlineError = null
+                                scope.launch {
+                                    OpenverseProvider.search(onlineQuery).fold(
+                                        onSuccess = { onlineTracks = it },
+                                        onFailure = { onlineError = it.message ?: "Online search failed"; onlineTracks = emptyList() },
+                                    )
+                                    onlineLoading = false
+                                }
+                            },
+                        )
+                    }
+                    onlineError?.let {
+                        Spacer(Modifier.height(6.dp))
+                        InlineError(text = it)
+                    }
+                    if (!onlineLoading && onlineSearched && onlineTracks.isEmpty() && onlineError == null) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "No CC0 or CC BY audio matched that search. Try another word, or use a local file.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.onSurfaceMuted,
+                        )
+                    }
+                    onlineTracks.forEach { track ->
+                        OnlineTrackRow(
+                            track = track,
+                            playing = previewState.ref == track.audioUrl && previewState.active,
+                            downloading = onlineDownloading == track.audioUrl,
+                            progress = onlineProgress,
+                            onPlay = { preview(track.audioUrl) },
+                            onDownload = {
+                                if (onlineDownloading == null) {
+                                    onlineError = null
+                                    onlineDownloading = track.audioUrl
+                                    onlineProgress = 0
+                                    scope.launch {
+                                        val result = AudioDownloader.download(
+                                            context,
+                                            track.audioUrl,
+                                            settings.wifiOnlyDownloads,
+                                        ) { progress -> onlineProgress = progress.percent }
+                                        onlineDownloading = null
+                                        result.fold(
+                                            onSuccess = { file ->
+                                                container.db.mediaDao().upsert(
+                                                    MediaAssetEntity(
+                                                        ref = file.absolutePath,
+                                                        displayName = track.title,
+                                                        kind = "AUDIO",
+                                                        source = "OPENVERSE",
+                                                        localPath = file.absolutePath,
+                                                        originUrl = track.audioUrl,
+                                                        sizeBytes = file.length(),
+                                                        license = track.attribution.ifBlank {
+                                                            "CC ${track.license.uppercase()} ${track.licenseVersion}".trim()
+                                                        },
+                                                    ),
+                                                )
+                                                status = "Downloaded “${track.title}”. It is ready offline."
+                                            },
+                                            onFailure = { onlineError = it.message ?: "Download failed" },
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    if (onlineTracks.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Every result is free to use under its shown licence. Keep the attribution in your own notes if you share the clip.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.onSurfaceMuted,
+                        )
+                    }
                 }
             }
             item {
@@ -481,5 +630,57 @@ private fun soundName(ref: String, assets: List<MediaAssetEntity>): String =
         ?: assets.firstOrNull { it.ref == ref }?.displayName
         ?: File(ref).name.ifBlank { "Custom sound" }
 
+@Composable
+private fun OnlineTrackRow(
+    track: OnlineTrack,
+    playing: Boolean,
+    downloading: Boolean,
+    progress: Int,
+    onPlay: () -> Unit,
+    onDownload: () -> Unit,
+) {
+    val palette = LocalMorniePalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(palette.surfaceAlt)
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onPlay) {
+            Icon(
+                if (playing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                contentDescription = if (playing) "Stop preview" else "Preview online track",
+                tint = palette.onSurface,
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(track.title, style = MaterialTheme.typography.titleSmall, color = palette.onSurface, maxLines = 1)
+            Text(
+                "${track.creator} · CC ${track.license.uppercase()} ${track.licenseVersion}",
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.onSurfaceMuted,
+                maxLines = 1,
+            )
+            if (downloading) {
+                Text("Downloading · $progress%", style = MaterialTheme.typography.labelSmall, color = palette.success)
+            }
+        }
+        TextButton(onClick = onDownload, enabled = !downloading) {
+            Text(if (downloading) "…" else "Download", color = palette.onSurfaceMuted)
+        }
+    }
+}
+
 private fun formatSize(bytes: Long): String =
     if (bytes >= 1_048_576) "%.1f MB".format(bytes / 1_048_576.0) else "%.0f KB".format(bytes / 1024.0)
+
+private fun pickedRingtoneUri(data: Intent?): Uri? =
+    if (Build.VERSION.SDK_INT >= 33) {
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+    } else {
+        @Suppress("DEPRECATION")
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+    }

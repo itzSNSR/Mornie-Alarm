@@ -1,6 +1,10 @@
 package com.mornie.alarm.audio
 
 import android.content.Context
+import android.media.Ringtone
+import android.media.RingtoneManager
+import android.os.Build
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -10,6 +14,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.mornie.alarm.data.BuiltInSounds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,12 +47,17 @@ class SoundPreviewController(private val context: Context) {
 
     private val scope = CoroutineScope(Dispatchers.Main + Job())
     private var player: ExoPlayer? = null
+    private var ringtone: Ringtone? = null
     private var progressJob: Job? = null
     private val _state = MutableStateFlow(SoundPreviewState())
     val state: StateFlow<SoundPreviewState> = _state.asStateFlow()
 
     fun play(ref: String, volume: Float = 0.8f, loop: Boolean = false) {
         stop()
+        if (ref.startsWith("system:")) {
+            playSystemRingtone(ref)
+            return
+        }
         val resolved = SoundResolver.resolveSpec(context, ref)
         if (resolved == null) {
             _state.value = SoundPreviewState(
@@ -102,10 +112,15 @@ class SoundPreviewController(private val context: Context) {
 
                 override fun onPlayerError(error: PlaybackException) {
                     if (player !== exo) return
+                    Log.e(
+                        "MornieSound",
+                        "Preview failed: ${error.errorCodeName}; uri=${resolved.uri}; title=${resolved.title}",
+                        error,
+                    )
                     _state.value = _state.value.copy(
                         playing = false,
                         loading = false,
-                        error = error.message?.take(160) ?: "Playback failed. Try another sound.",
+                        error = "This sound cannot be played on this phone (${error.errorCodeName}). Choose another sound.",
                     )
                     runCatching { exo.release() }
                     player = null
@@ -121,6 +136,53 @@ class SoundPreviewController(private val context: Context) {
                 playing = false,
                 loading = false,
                 error = t.message?.take(160) ?: "Playback failed. Try another sound.",
+            )
+        }
+    }
+
+    /**
+     * OEM ringtone providers sometimes reject ExoPlayer's data-source request even
+     * when the tone is playable. Native Ringtone is the supported engine for the
+     * device's own alarm and ringtone sounds, so use it for system references.
+     */
+    private fun playSystemRingtone(ref: String) {
+        val type = if (ref == BuiltInSounds.SYSTEM_RINGTONE) {
+            RingtoneManager.TYPE_RINGTONE
+        } else {
+            RingtoneManager.TYPE_ALARM
+        }
+        val uri = RingtoneManager.getActualDefaultRingtoneUri(context, type)
+            ?: RingtoneManager.getDefaultUri(type)
+        if (uri == null) {
+            _state.value = SoundPreviewState(
+                ref = ref,
+                error = "This phone has no default ${if (type == RingtoneManager.TYPE_ALARM) "alarm" else "ringtone"} sound. Choose another sound.",
+            )
+            return
+        }
+        val tone = RingtoneManager.getRingtone(context, uri)
+        if (tone == null) {
+            _state.value = SoundPreviewState(
+                ref = ref,
+                error = "The system sound could not be opened. Choose another sound.",
+            )
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            tone.isLooping = true
+        }
+        ringtone = tone
+        _state.value = SoundPreviewState(
+            ref = ref,
+            title = SoundResolver.displayName(context, ref),
+            playing = true,
+        )
+        runCatching { tone.play() }.onFailure { throwable ->
+            Log.e("MornieSound", "System ringtone failed: $uri", throwable)
+            stop()
+            _state.value = SoundPreviewState(
+                ref = ref,
+                error = "The system sound could not be played. Choose another sound.",
             )
         }
     }
@@ -147,6 +209,8 @@ class SoundPreviewController(private val context: Context) {
     fun stop() {
         progressJob?.cancel()
         progressJob = null
+        runCatching { ringtone?.stop() }
+        ringtone = null
         runCatching {
             player?.pause()
             player?.release()

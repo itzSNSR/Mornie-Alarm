@@ -108,6 +108,43 @@ object AudioDownloader {
         }
     }
 
+    /**
+     * Copies a tone returned by the system ringtone picker into app storage.
+     * A picked content URI can lose its read grant later, so an alarm must not
+     * keep pointing at it directly.
+     */
+    suspend fun importUri(context: Context, uri: Uri): Result<File> = withContext(Dispatchers.IO) {
+        var target: File? = null
+        runCatching {
+            val resolver = context.contentResolver
+            val contentType = resolver.getType(uri)?.substringBefore(';')?.lowercase(Locale.US)
+            val extension = extensionFor(uri.toString(), contentType)
+            val dir = File(context.filesDir, "audio").apply { mkdirs() }
+            val file = File(dir, "mornie_tone_${System.currentTimeMillis()}.$extension")
+            target = file
+            val input = resolver.openInputStream(uri) ?: error("The selected tone cannot be opened")
+            input.use { source ->
+                FileOutputStream(file).use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        ensureActive()
+                        val read = source.read(buffer)
+                        if (read <= 0) break
+                        total += read
+                        if (total > MAX_BYTES) error("That tone is too large to copy")
+                        output.write(buffer, 0, read)
+                    }
+                }
+            }
+            if (file.length() < 512) error("The selected tone is empty")
+            if (!isPlayableAudio(file.absolutePath)) error("The selected tone is not playable audio")
+            file
+        }.onFailure {
+            target?.delete()
+        }
+    }
+
     fun isPlayableAudio(path: String): Boolean {
         val extractor = MediaExtractor()
         return try {
@@ -198,8 +235,12 @@ class AudioPreviewPlayer {
         ref == BuiltInSounds.DEFAULT_ALARM -> Uri.parse("android.resource://${context.packageName}/${com.mornie.alarm.R.raw.alarm_chime}")
         ref == BuiltInSounds.GENTLE_PING -> Uri.parse("android.resource://${context.packageName}/${com.mornie.alarm.R.raw.gentle_ping}")
         ref == BuiltInSounds.SOFT_SUNRISE -> Uri.parse("android.resource://${context.packageName}/${com.mornie.alarm.R.raw.soft_sunrise}")
-        ref == BuiltInSounds.SYSTEM_ALARM -> android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
-        ref == BuiltInSounds.SYSTEM_RINGTONE -> android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE)
+        ref == BuiltInSounds.SYSTEM_ALARM ->
+            android.media.RingtoneManager.getActualDefaultRingtoneUri(context, android.media.RingtoneManager.TYPE_ALARM)
+                ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+        ref == BuiltInSounds.SYSTEM_RINGTONE ->
+            android.media.RingtoneManager.getActualDefaultRingtoneUri(context, android.media.RingtoneManager.TYPE_RINGTONE)
+                ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE)
         ref.startsWith("content://") -> Uri.parse(ref)
         ref.startsWith("/") -> Uri.fromFile(File(ref))
         else -> null

@@ -1,7 +1,11 @@
 package com.mornie.alarm.ui.screens
 
+import android.app.Activity
 import android.app.DatePickerDialog
 import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -69,6 +73,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mornie.alarm.audio.AudioDownloader
 import com.mornie.alarm.audio.ShortSoundPlayer
 import com.mornie.alarm.audio.SoundResolver
 import com.mornie.alarm.audio.rememberSoundPreviewController
@@ -79,7 +84,6 @@ import com.mornie.alarm.data.AlarmKind
 import com.mornie.alarm.data.AlarmRepeatType
 import com.mornie.alarm.data.BuiltInSounds
 import com.mornie.alarm.data.MissionConfig
-import com.mornie.alarm.data.MissionType
 import com.mornie.alarm.data.UserSettings
 import com.mornie.alarm.ui.components.AudioTrimmerSheet
 import com.mornie.alarm.ui.components.CardShape
@@ -164,7 +168,6 @@ fun AlarmEditorScreen(
     var motivational by rememberSaveable { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
 
-    var showTimeSheet by remember { mutableStateOf(false) }
     var showSoundSheet by remember { mutableStateOf(false) }
     var showWallpaperSheet by remember { mutableStateOf(false) }
     var showMissionLibrary by remember { mutableStateOf(false) }
@@ -192,6 +195,19 @@ fun AlarmEditorScreen(
             }
             soundRef = uri.toString()
             soundPreview.stop()
+        }
+    }
+    val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            pickedRingtoneUri(result.data)?.let { uri ->
+                scope.launch {
+                    soundPreview.stop()
+                    AudioDownloader.importUri(context, uri).fold(
+                        onSuccess = { file -> soundRef = file.absolutePath },
+                        onFailure = { errorText = it.message ?: "That tone could not be copied." },
+                    )
+                }
+            }
         }
     }
 
@@ -255,10 +271,10 @@ fun AlarmEditorScreen(
             errorText = "Choose a date for this alarm."
             return
         }
-        val effectiveMissions = if (kind == AlarmKind.TASK.name && missions.isEmpty()) {
-            listOf(MissionConfig(type = MissionType.MATH.name, amount = 3))
-        } else {
-            missions
+        if (kind == AlarmKind.TASK.name && missions.isEmpty()) {
+            errorText = "Choose at least one wake-up mission before saving."
+            showMissionLibrary = true
+            return
         }
         val entity = AlarmEntity(
             id = existing?.id ?: 0L,
@@ -278,7 +294,7 @@ fun AlarmEditorScreen(
             snoozeEnabled = snoozeEnabled,
             snoozeMinutes = snoozeMinutes,
             maxSnoozes = maxSnoozes,
-            missionsJson = MissionConfig.listToJson(effectiveMissions),
+            missionsJson = MissionConfig.listToJson(missions),
             wallpaperRef = wallpaperRef,
             wallpaperDim = wallpaperDim,
             upcomingMinutes = upcomingMinutes,
@@ -329,17 +345,6 @@ fun AlarmEditorScreen(
                     )
                 }
                 item {
-                    AlarmTimeHero(
-                        hour = hour,
-                        minute = minute,
-                        is24 = is24,
-                        kind = kind,
-                        label = label,
-                        nextRing = nextRing,
-                        onClick = { showTimeSheet = true },
-                    )
-                }
-                item {
                     MornieCard(contentPadding = PaddingValues(16.dp)) {
                         Text("Alarm type", style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
                         Spacer(Modifier.height(8.dp))
@@ -371,6 +376,18 @@ fun AlarmEditorScreen(
                             )
                         }
                     }
+                }
+                item {
+                    AlarmTimeEditor(
+                        hour = hour,
+                        minute = minute,
+                        is24 = is24,
+                        kind = kind,
+                        label = label,
+                        nextRing = nextRing,
+                        onHourChange = { hour = it },
+                        onMinuteChange = { minute = it },
+                    )
                 }
                 item {
                     MornieCard(contentPadding = PaddingValues(16.dp)) {
@@ -436,6 +453,58 @@ fun AlarmEditorScreen(
                             TextButton(onClick = { skipNextEpochDay = null }) {
                                 Text("Undo skip", color = palette.onSurface)
                             }
+                        }
+                    }
+                }
+                if (kind == AlarmKind.TASK.name) {
+                    item {
+                        SectionHeader(title = "Wake-up missions")
+                        MornieCard(contentPadding = PaddingValues(16.dp)) {
+                            if (missions.isEmpty()) {
+                                Text(
+                                    "Choose at least one mission. A missions alarm cannot be saved without one.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.onSurfaceMuted,
+                                )
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            missions.forEachIndexed { index, mission ->
+                                MissionEditorRow(
+                                    config = mission,
+                                    first = index == 0,
+                                    last = index == missions.lastIndex,
+                                    onUp = {
+                                        missions = missions.toMutableList().apply {
+                                            val previous = this[index - 1]
+                                            this[index - 1] = this[index]
+                                            this[index] = previous
+                                        }
+                                    },
+                                    onDown = {
+                                        missions = missions.toMutableList().apply {
+                                            val next = this[index + 1]
+                                            this[index + 1] = this[index]
+                                            this[index] = next
+                                        }
+                                    },
+                                    onConfigure = { configuringMission = mission },
+                                    onPreview = { previewMission = mission },
+                                    onRemove = { missions = missions.filterNot { it.type == mission.type } },
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            PillButton(
+                                text = "Add or choose missions",
+                                leading = Icons.Rounded.Add,
+                                style = PillStyle.Lavender,
+                                onClick = { showMissionLibrary = true },
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "Missions run in this order. Preview one now with your selected sound.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.onSurfaceMuted,
+                            )
                         }
                     }
                 }
@@ -535,7 +604,24 @@ fun AlarmEditorScreen(
                                 },
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(4.dp))
+                        ValueRow(
+                            title = "Device alarm tone",
+                            value = "Choose from this phone",
+                            onClick = {
+                                val existing = SoundResolver.resolve(context, soundRef)
+                                ringtonePicker.launch(
+                                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose an alarm tone")
+                                        if (existing != null) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing)
+                                    },
+                                )
+                            },
+                        )
+                        Spacer(Modifier.height(4.dp))
                         SettingRow(
                             title = "Gradual volume",
                             subtitle = "Increase gently over the first 25 seconds",
@@ -570,64 +656,6 @@ fun AlarmEditorScreen(
                                     max = 10,
                                 )
                             }
-                        }
-                    }
-                }
-                item {
-                    SectionHeader(title = "Wake-up missions")
-                    MornieCard(contentPadding = PaddingValues(16.dp)) {
-                        if (kind != AlarmKind.TASK.name) {
-                            Text(
-                                "Switch to a Missions alarm to require a task before dismissing.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.onSurfaceMuted,
-                            )
-                        } else {
-                            if (missions.isEmpty()) {
-                                Text(
-                                    "No mission yet. If you save now, Mornie adds three maths questions.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = palette.onSurfaceMuted,
-                                )
-                                Spacer(Modifier.height(6.dp))
-                            }
-                            missions.forEachIndexed { index, mission ->
-                                MissionEditorRow(
-                                    config = mission,
-                                    first = index == 0,
-                                    last = index == missions.lastIndex,
-                                    onUp = {
-                                        missions = missions.toMutableList().apply {
-                                            val previous = this[index - 1]
-                                            this[index - 1] = this[index]
-                                            this[index] = previous
-                                        }
-                                    },
-                                    onDown = {
-                                        missions = missions.toMutableList().apply {
-                                            val next = this[index + 1]
-                                            this[index + 1] = this[index]
-                                            this[index] = next
-                                        }
-                                    },
-                                    onConfigure = { configuringMission = mission },
-                                    onPreview = { previewMission = mission },
-                                    onRemove = { missions = missions.filterNot { it.type == mission.type } },
-                                )
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            PillButton(
-                                text = "Add or edit missions",
-                                leading = Icons.Rounded.Add,
-                                style = PillStyle.Lavender,
-                                onClick = { showMissionLibrary = true },
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                "Every mission is free. Emergency dismissal remains available at all times.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.onSurfaceMuted,
-                            )
                         }
                     }
                 }
@@ -685,7 +713,14 @@ fun AlarmEditorScreen(
                         text = "Preview the whole alarm",
                         leading = Icons.Rounded.PlayArrow,
                         style = PillStyle.Peach,
-                        onClick = { showAlarmPreview = true },
+                        onClick = {
+                            if (kind == AlarmKind.TASK.name && missions.isEmpty()) {
+                                errorText = "Choose a mission before previewing this alarm."
+                                showMissionLibrary = true
+                            } else {
+                                showAlarmPreview = true
+                            }
+                        },
                     )
                 }
                 if (alarmId != null) {
@@ -730,36 +765,6 @@ fun AlarmEditorScreen(
         }
     }
 
-    if (showTimeSheet) {
-        MornieSheet(onDismiss = { showTimeSheet = false }) {
-            Text("Set the time", style = MaterialTheme.typography.headlineSmall, color = palette.onSurface)
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Chip("7:00", hour == 7 && minute == 0, { hour = 7; minute = 0 })
-                Chip("8:00", hour == 8 && minute == 0, { hour = 8; minute = 0 })
-                Chip("+10 min", false, {
-                    val total = (hour * 60 + minute + 10) % (24 * 60)
-                    hour = total / 60
-                    minute = total % 60
-                })
-                Chip("+30 min", false, {
-                    val total = (hour * 60 + minute + 30) % (24 * 60)
-                    hour = total / 60
-                    minute = total % 60
-                })
-            }
-            Spacer(Modifier.height(8.dp))
-            MornieTimeWheel(
-                hour = hour,
-                minute = minute,
-                is24Hour = is24,
-                onHourChange = { hour = it },
-                onMinuteChange = { minute = it },
-            )
-            Spacer(Modifier.height(10.dp))
-            PillButton(text = "Done", onClick = { showTimeSheet = false })
-        }
-    }
     if (showSoundSheet) {
         SoundPickerSheet(
             selected = soundRef,
@@ -838,9 +843,7 @@ fun AlarmEditorScreen(
             hour = hour,
             minute = minute,
             isTask = kind == AlarmKind.TASK.name,
-            missions = missions.ifEmpty {
-                listOf(MissionConfig(type = MissionType.MATH.name, amount = 3))
-            },
+            missions = missions,
             soundRef = soundRef,
             volume = volume,
             vibrate = vibrate,
@@ -875,89 +878,68 @@ fun AlarmEditorScreen(
     }
 }
 
+private fun pickedRingtoneUri(data: Intent?): Uri? =
+    if (Build.VERSION.SDK_INT >= 33) {
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+    } else {
+        @Suppress("DEPRECATION")
+        data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+    }
+
 @Composable
-private fun AlarmTimeHero(
+private fun AlarmTimeEditor(
     hour: Int,
     minute: Int,
     is24: Boolean,
     kind: String,
     label: String,
     nextRing: Long?,
-    onClick: () -> Unit,
+    onHourChange: (Int) -> Unit,
+    onMinuteChange: (Int) -> Unit,
 ) {
     val palette = LocalMorniePalette.current
-    val (time, period) = TimeUtils.formatTimeWithPeriod(hour, minute, is24)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        palette.sunshine.lighten(0.16f),
-                        palette.sunshine,
-                        palette.peach.copy(alpha = 0.92f),
-                    ),
-                ),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    MornieCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    when (kind) {
+                        AlarmKind.TASK.name -> "MISSION ALARM"
+                        AlarmKind.HABIT.name -> "HABIT REMINDER"
+                        else -> "WAKE-UP TIME"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = palette.onSurfaceMuted,
+                )
+                Text(
+                    label.ifBlank { "Alarm" },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.onSurface,
+                )
+            }
             Text(
-                when (kind) {
-                    AlarmKind.TASK.name -> "MISSION ALARM"
-                    AlarmKind.HABIT.name -> "HABIT REMINDER"
-                    else -> "ALARM"
+                when {
+                    nextRing == null -> "Choose a time"
+                    nextRing - System.currentTimeMillis() <= 0 -> "Ringing now"
+                    else -> "in ${TimeUtils.formatRemainingShort(nextRing - System.currentTimeMillis())}"
                 },
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp),
-                color = Color(0xFF5B4122),
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                "Tap to change",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF6B5233),
+                style = MaterialTheme.typography.labelLarge,
+                color = palette.onSurface,
             )
         }
         Spacer(Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                time,
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = 74.sp,
-                    lineHeight = 78.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                ),
-                color = Color(0xFF3F3020),
-            )
-            if (period.isNotBlank()) {
-                Text(
-                    period,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF5B4122),
-                    modifier = Modifier.padding(start = 6.dp, bottom = 14.dp),
-                )
-            }
-        }
-        Text(
-            label.ifBlank { "Alarm" },
-            style = MaterialTheme.typography.titleMedium,
-            color = Color(0xFF4A3726),
+        MornieTimeWheel(
+            hour = hour,
+            minute = minute,
+            is24Hour = is24,
+            onHourChange = onHourChange,
+            onMinuteChange = onMinuteChange,
         )
-        Spacer(Modifier.height(6.dp))
         Text(
-            when {
-                nextRing == null -> "Choose a future time"
-                nextRing - System.currentTimeMillis() <= 0 -> "Ringing now"
-                else -> "Rings ${TimeUtils.describeRelativeDay(TimeUtils.dateOf(nextRing))} · in ${TimeUtils.formatRemainingShort(nextRing - System.currentTimeMillis())}"
-            },
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-            color = Color(0xFF5B4122),
-            modifier = Modifier
-                .background(Color.White.copy(alpha = 0.35f), RoundedCornerShape(50))
-                .padding(horizontal = 12.dp, vertical = 5.dp),
+            "Scroll the wheels to set the time. The countdown updates as you scroll.",
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.onSurfaceMuted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

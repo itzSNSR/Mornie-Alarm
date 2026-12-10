@@ -82,6 +82,13 @@
             android:theme="@style/Theme.Mornie" />
 
         <activity
+            android:name=".focus.FocusBlockedActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Mornie" />
+
+        <activity
             android:name=".widgets.WidgetConfigActivity"
             android:exported="true"
             android:theme="@style/Theme.Mornie">
@@ -116,6 +123,15 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Counts down user-started timers, Pomodoro cycles and Focus sessions so their notifications stay accurate." />
+        </service>
+
+        <service
+            android:name=".focus.FocusService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs user-started Focus and Pomodoro sessions and keeps their countdown notification accurate." />
         </service>
 
         <service

@@ -76,23 +76,35 @@ object SoundResolver {
     private fun resolveBase(context: Context, ref: String): Uri? {
         rawResourceFor(ref)?.let { return rawUri(context, it) }
         return when {
-            ref == BuiltInSounds.SYSTEM_ALARM ->
-                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+            ref == BuiltInSounds.SYSTEM_ALARM -> systemAlarmUri(context)
             ref == BuiltInSounds.SYSTEM_RINGTONE ->
-                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                actualOrFallback(context, RingtoneManager.TYPE_RINGTONE)
+                    ?: actualOrFallback(context, RingtoneManager.TYPE_NOTIFICATION)
             ref.startsWith("content://") || ref.startsWith("file://") || ref.startsWith("android.resource://") ->
                 Uri.parse(ref)
             ref.startsWith("/") -> {
                 val file = File(ref)
                 if (file.exists() && file.canRead()) Uri.fromFile(file) else null
             }
-            ref.startsWith("system:") -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ref.startsWith("system:") -> systemAlarmUri(context)
             ref == "silent" -> Settings.System.DEFAULT_NOTIFICATION_URI
             else -> null
         }
     }
+
+    /**
+     * [RingtoneManager.getDefaultUri] can return a symbolic settings URI that some
+     * OEM media providers cannot open. Resolve the real alarm/ringtone document first
+     * and keep the symbolic value only as a last resort.
+     */
+    private fun actualOrFallback(context: Context, type: Int): Uri? =
+        RingtoneManager.getActualDefaultRingtoneUri(context, type)
+            ?: RingtoneManager.getDefaultUri(type)
+
+    private fun systemAlarmUri(context: Context): Uri? =
+        actualOrFallback(context, RingtoneManager.TYPE_ALARM)
+            ?: actualOrFallback(context, RingtoneManager.TYPE_RINGTONE)
+            ?: actualOrFallback(context, RingtoneManager.TYPE_NOTIFICATION)
 
     fun isBuiltIn(ref: String?): Boolean =
         ref != null && rawResourceFor(splitTrim(ref).first) != null
