@@ -319,17 +319,40 @@ fun AlarmEditorScreen(
         }
     }
 
-    MornieScaffold { padding ->
-        Box(Modifier.fillMaxSize()) {
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    start = MornieSpacing.screen,
-                    end = MornieSpacing.screen,
-                    top = padding.calculateTopPadding() + 8.dp,
-                    bottom = 158.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+    MornieScaffold(
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(palette.background)
+                    .navigationBarsPadding()
+                    .padding(horizontal = MornieSpacing.screen, vertical = 12.dp),
             ) {
+                PillButton(
+                    text = if (alarmId == null) "Save alarm" else "Save changes",
+                    enabled = kind != AlarmKind.HABIT.name,
+                    onClick = { save() },
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    if (kind == AlarmKind.HABIT.name) "Habit reminders use their own editor." else "Saved as an offline alarm on this phone.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onSurfaceMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+    ) { padding ->
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = MornieSpacing.screen,
+                end = MornieSpacing.screen,
+                top = padding.calculateTopPadding() + 8.dp,
+                bottom = padding.calculateBottomPadding() + 16.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
                 item {
                     ScreenTitle(
                         title = if (alarmId == null) "New alarm" else "Edit alarm",
@@ -734,34 +757,6 @@ fun AlarmEditorScreen(
                     }
                 }
                 item { Spacer(Modifier.height(8.dp)) }
-            }
-
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(palette.background.copy(alpha = 0f), palette.background, palette.background),
-                        ),
-                    )
-                    .navigationBarsPadding()
-                    .padding(horizontal = MornieSpacing.screen, vertical = 12.dp),
-            ) {
-                PillButton(
-                    text = if (alarmId == null) "Save alarm" else "Save changes",
-                    enabled = kind != AlarmKind.HABIT.name,
-                    onClick = { save() },
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    if (kind == AlarmKind.HABIT.name) "Habit reminders use their own editor." else "Saved as an offline alarm on this phone.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.onSurfaceMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
         }
     }
 

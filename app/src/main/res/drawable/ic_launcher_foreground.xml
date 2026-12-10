@@ -4,37 +4,41 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Sun rays -->
+    <!-- Short sun rays keep the clock readable at launcher size. -->
     <path
-        android:pathData="M81,54 L89,54 M73.1,73.1 L78.8,78.8 M54,81 L54,89 M34.9,73.1 L29.2,78.8 M27,54 L19,54 M34.9,34.9 L29.2,29.2 M54,27 L54,19 M73.1,34.9 L78.8,29.2"
-        android:strokeColor="#F0B24A"
+        android:pathData="M23,58 L19,58 M85,58 L89,58 M32,79 L29,83 M54,86 L54,90 M76,79 L79,83"
+        android:strokeColor="#F3B63F"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round" />
+    <!-- Alarm bells, drawn behind the body. -->
+    <path
+        android:pathData="M33,35 L24,28 Q22,26 25,24 L35,19 Q38,18 39,21 L42,31 Z"
+        android:fillColor="#F3B63F" />
+    <path
+        android:pathData="M75,35 L84,28 Q86,26 83,24 L73,19 Q70,18 69,21 L66,31 Z"
+        android:fillColor="#F3B63F" />
+    <path
+        android:pathData="M50,26 L58,26 L58,20 Q54,16 50,20 Z"
+        android:fillColor="#F3B63F" />
+    <!-- Clock body and face. -->
+    <path
+        android:pathData="M54,29 A29,29 0 1,0 54,87 A29,29 0 1,0 54,29 Z"
+        android:fillColor="#FFD166" />
+    <path
+        android:pathData="M54,37 A21,21 0 1,0 54,79 A21,21 0 1,0 54,37 Z"
+        android:fillColor="#FFF6E9" />
+    <path
+        android:pathData="M54,58 L54,45 M54,58 L65,64"
+        android:strokeColor="#49372B"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,58 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
+        android:fillColor="#49372B" />
+    <!-- Little feet. -->
+    <path
+        android:pathData="M37,83 L33,90 M71,83 L75,90"
+        android:strokeColor="#F3B63F"
         android:strokeWidth="5"
         android:strokeLineCap="round" />
-    <!-- Sun body -->
-    <path
-        android:pathData="M54,30 A24,24 0 1,1 53.9,30 Z"
-        android:fillColor="#FFD166" />
-    <!-- Eyes -->
-    <path
-        android:pathData="M44,49 m-2.8,0 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0"
-        android:fillColor="#594439" />
-    <path
-        android:pathData="M64,49 m-2.8,0 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0"
-        android:fillColor="#594439" />
-    <!-- Smile -->
-    <path
-        android:pathData="M46,60 Q54,68 62,60"
-        android:strokeColor="#594439"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-    <!-- Cheeks -->
-    <path
-        android:pathData="M38,57 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
-        android:fillColor="#FFAB91"
-        android:fillAlpha="0.75" />
-    <path
-        android:pathData="M70,57 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
-        android:fillColor="#FFAB91"
-        android:fillAlpha="0.75" />
 </vector>

@@ -179,7 +179,7 @@ fun AlarmHomeScreen(
                 }
             } else {
                 item {
-                    FirstRunCard(onCreate = { onOpenEditor(null) })
+                    FirstRunCard()
                 }
             }
             item {
@@ -356,12 +356,11 @@ private fun PermissionWarningCard(
 }
 
 @Composable
-private fun FirstRunCard(onCreate: () -> Unit) {
+private fun FirstRunCard() {
     val palette = LocalMorniePalette.current
     MornieCard(
         color = if (palette.isDark) palette.surface else palette.surface,
         contentPadding = PaddingValues(18.dp),
-        onClick = onCreate,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MornieMascot(
@@ -378,12 +377,6 @@ private fun FirstRunCard(onCreate: () -> Unit) {
                     color = palette.onSurfaceMuted,
                 )
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Alarm, contentDescription = null, tint = palette.onSurfaceMuted, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Add an alarm", style = MaterialTheme.typography.labelLarge, color = palette.onSurface)
         }
     }
 }
